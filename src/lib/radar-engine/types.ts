@@ -15,8 +15,15 @@ export interface RadarTrack {
   type: TrackType;
   name: string;
   position: Vector2D;
-  velocity: Vector2D; // Knots broken into X/Y vectors
-  heading: number; // In degrees from North
+  speed: number; // Current speed through water (knots)
+  heading: number; // Vessel heading (0-360 degrees True)
+  cog: number; // Course Over Ground (0-360 degrees True)
+  sog: number; // Speed Over Ground (knots)
+  targetSpeed: number; // Target speed (knots)
+  targetHeading: number; // Target heading (degrees True)
+  maxSpeed: number; // Maximum speed capability
+  maxAcceleration: number; // knots per second
+  maxTurnRate: number; // degrees per second
 }
 
 export interface Landmass {
