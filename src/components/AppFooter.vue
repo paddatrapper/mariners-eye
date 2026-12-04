@@ -30,7 +30,7 @@
         rel="noopener noreferrer"
         target="_blank"
       >
-        GLP-3+ License
+        GPL-3+ License
       </a>
     </div>
   </v-footer>
@@ -39,7 +39,7 @@
 <script setup lang="ts">
   const items = [
     {
-      title: 'Mariner\'e Eye GitHub',
+      title: 'Mariner\'s Eye GitHub',
       icon: `mdi-github`,
       href: 'https://github.com/paddatrapper/mariners-eye',
     },

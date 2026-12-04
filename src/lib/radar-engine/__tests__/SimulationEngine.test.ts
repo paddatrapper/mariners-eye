@@ -180,9 +180,80 @@ describe("SimulationEngine Kinematics", () => {
     const engine = new SimulationEngine(mockScenario);
 
     // Island at {x: 2, y: 2} is within 12 NM. France at {x: 31, y: 31} is far outside.
-    const activeLand = engine.getActiveLandmasses("atlantic-85");
+    const activeLand = engine.getActiveLandmasses();
 
     expect(activeLand).toHaveLength(1);
     expect(activeLand[0].id).toBe("isle-of-wight-close");
+  });
+
+  it("should keep buoys at their moored position when there is drift", () => {
+    vi.useFakeTimers();
+
+    const buoyScenario: RadarScenario = {
+      ...mockScenario,
+      tracks: [
+        {
+          ...mockScenario.tracks[0],
+          id: "buoy-1",
+          type: "buoy",
+          position: { x: 2, y: 3 },
+          speed: 0,
+          targetSpeed: 0,
+        },
+      ],
+    };
+
+    const engine = new SimulationEngine(buoyScenario);
+    engine.setDrift({ x: 3, y: 3 });
+
+    let updatedTracks: RadarTrack[] = [];
+    engine.onUpdate((tracks) => {
+      updatedTracks = tracks;
+    });
+
+    engine.start();
+    vi.advanceTimersByTime(1000);
+    engine.stop();
+
+    expect(updatedTracks[0].position).toEqual({ x: 2, y: 3 });
+
+    vi.useRealTimers();
+  });
+
+  it("should keep a drifting vessel inside the 50 NM working area", () => {
+    vi.useFakeTimers();
+
+    const edgeScenario: RadarScenario = {
+      ...mockScenario,
+      tracks: [
+        {
+          ...mockScenario.tracks[0],
+          position: { x: 49.999, y: 0 },
+          speed: 40,
+          targetSpeed: 40,
+        },
+      ],
+    };
+
+    const engine = new SimulationEngine(edgeScenario);
+    engine.setDrift({ x: 5, y: 0 });
+
+    let updatedTracks: RadarTrack[] = [];
+    engine.onUpdate((tracks) => {
+      updatedTracks = tracks;
+    });
+
+    engine.start();
+    vi.advanceTimersByTime(10_000);
+    engine.stop();
+
+    const lifeboat = updatedTracks[0];
+    expect(
+      Math.hypot(lifeboat.position.x, lifeboat.position.y),
+    ).toBeLessThanOrEqual(50);
+    expect(lifeboat.speed).toBe(0);
+    expect(lifeboat.sog).toBe(0);
+
+    vi.useRealTimers();
   });
 });

@@ -70,12 +70,21 @@ export class SimulationEngine {
     const dtSeconds = SimulationEngine.TICK_RATE_MS / 1000;
 
     for (const track of this.scenario.tracks) {
+      if (this.isMoored(track)) continue;
       this.updateTrackHeading(track, dtSeconds);
       this.updateTrackSpeed(track, dtSeconds);
       const groundVelocity = this.calculateGroundVelocity(track);
-      this.applyDeadReckoning(track, groundVelocity);
-      this.enforceWorkingAreaLimit(track);
+      const nextPosition = this.applyDeadReckoning(track, groundVelocity);
+      if (this.isInsideWorkingArea(nextPosition)) {
+        track.position = nextPosition;
+      } else {
+        this.haltTrack(track);
+      }
     }
+  }
+
+  private isMoored(track: RadarTrack): boolean {
+    return track.type === "buoy";
   }
 
   /**
@@ -130,28 +139,31 @@ export class SimulationEngine {
   }
 
   /**
-   * Step 6: Update local coordinate position using dead reckoning.
+   * Step 6: Calculate the next local coordinate position using dead reckoning.
    */
   private applyDeadReckoning(
     track: RadarTrack,
     groundVelocity: Vector2D,
-  ): void {
-    track.position.x += groundVelocity.x * SimulationEngine.DT;
-    track.position.y += groundVelocity.y * SimulationEngine.DT;
+  ): Vector2D {
+    return {
+      x: track.position.x + groundVelocity.x * SimulationEngine.DT,
+      y: track.position.y + groundVelocity.y * SimulationEngine.DT,
+    };
   }
 
   /**
    * Step 7: Enforce Working Area Constraint (50 NM Radius).
    */
-  private enforceWorkingAreaLimit(track: RadarTrack): void {
-    const distanceFromCenter = Math.sqrt(
-      track.position.x ** 2 + track.position.y ** 2,
+  private isInsideWorkingArea(position: Vector2D): boolean {
+    return (
+      Math.hypot(position.x, position.y) <= SimulationEngine.MAXIMUM_RADIUS
     );
-    if (distanceFromCenter > SimulationEngine.MAXIMUM_RADIUS) {
-      track.speed = 0;
-      track.targetSpeed = 0;
-      track.sog = 0;
-    }
+  }
+
+  private haltTrack(track: RadarTrack): void {
+    track.speed = 0;
+    track.targetSpeed = 0;
+    track.sog = 0;
   }
 
   public onUpdate(callback: (tracks: RadarTrack[]) => void) {
@@ -188,8 +200,8 @@ export class SimulationEngine {
    * Filters landmasses using Axis-Aligned Bounding Box (AABB) intersection check
    * against a 12 NM active radar circle around the own-ship.
    */
-  public getActiveLandmasses(ownShipId: string = "atlantic-85"): Landmass[] {
-    const ownShip = this.scenario.tracks.find((t) => t.id === ownShipId);
+  public getActiveLandmasses(): Landmass[] {
+    const ownShip = this.scenario.tracks.find((t) => t.type === "own-ship");
     if (!ownShip) return [];
 
     const radarAABB: AABB = {

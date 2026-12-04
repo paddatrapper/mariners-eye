@@ -1,7 +1,5 @@
 <template>
   <div
-    id="radar-container"
-    v-resize="updateCenter"
     class="radar-container"
     :style="{ width: props.size + 'px', height: props.size + 'px' }"
   >
@@ -53,8 +51,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { onMounted, ref } from 'vue';
-  import type { ScreenCoordinates } from '@/lib/screen.ts';
+  import { computed } from 'vue';
 
   interface RadarProps {
     size: number
@@ -63,38 +60,10 @@
 
   const props = defineProps<RadarProps>();
 
-  function getCenter (element: string) : ScreenCoordinates {
-    const divElement = document.getElementById(element);
-
-    if (!divElement) {
-      console.warn(`Element with ID 'radar-container' not found. Defaulting to center of window.`);
-      return {
-        x: window.innerWidth / 2,
-        y: document.body.scrollHeight / 2,
-      };
-    }
-
-    const rect = divElement.getBoundingClientRect();
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    return {
-      x: centerX,
-      y: centerY,
-    };
-  }
-
-  const center = ref<ScreenCoordinates>({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
-  const radius = ref(props.size * 0.85 / 2);
+  const center = computed(() => ({ x: props.size / 2, y: props.size / 2 }));
+  const radius = computed(() => props.size * 0.85 / 2);
   const majorDegrees = computed(() => {
     return Array.from({ length: 360 / 10 }, (_, i) => i * 10);
-  });
-
-  function updateCenter () {
-    center.value = getCenter('radar-container');
-  }
-
-  onMounted(() => {
-    updateCenter();
   });
 </script>
 
