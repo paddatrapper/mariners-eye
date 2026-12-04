@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { SimulationEngine } from "../SimulationEngine";
-import { RadarScenario, RadarTrack } from "../types";
+import type { RadarScenario, RadarTrack } from "../types";
 
 const mockScenario: RadarScenario = {
   id: "test-solent",

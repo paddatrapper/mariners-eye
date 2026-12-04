@@ -8,7 +8,7 @@ The app uses Vue 3, Vuetify 4, Pinia 3, Vue Router 5 and Vite 8. Refer to `packa
 
 ## Setup
 
-- Use Node.js 26. CI and the `Dockerfile` use this version.
+- Use Node.js 26. CI and the `Dockerfile` use this version. The component tests need jsdom, and jsdom does not start on Node.js 20 or earlier.
 - Use Yarn 4 through Corepack: `corepack enable`, then `yarn install --immutable`.
 
 ## Commands
@@ -17,7 +17,7 @@ The app uses Vue 3, Vuetify 4, Pinia 3, Vue Router 5 and Vite 8. Refer to `packa
 | ---------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Dev server             | `yarn dev`                   | Opens at http://localhost:3000.                                                                                                                        |
 | Unit tests             | `yarn test:unit --run`       | Always add `--run`. Without it, Vitest stays in watch mode and does not stop. To run one file, add a pattern: `yarn test:unit SimulationEngine --run`. |
-| Type check             | `yarn type-check`            | Does not check files in `__tests__/`.                                                                                                                  |
+| Type check             | `yarn type-check`            | Also checks the test files.                                                                                                                            |
 | Lint                   | `yarn lint`                  | Runs `eslint --fix`. It changes files.                                                                                                                 |
 | Format and file checks | `pre-commit run --all-files` | Runs prettier, codespell and the file checks. Prettier is not a project dependency.                                                                    |
 | Production build       | `yarn build`                 | Runs the type check and `vite build` at the same time. Output goes to `dist/`.                                                                         |
@@ -33,13 +33,21 @@ Before you finish a change, run the same checks as CI, in this order:
 - `src/components/`: UI components. They register automatically. Do not import them by hand.
 - `src/composables/`: Shared composition functions (`useXxx`).
 - `src/stores/`: Pinia stores.
-- `src/lib/`: Logic that does not use Vue. `radar-engine/` holds the simulation. Put its tests in `radar-engine/__tests__/*.test.ts`.
+- `src/lib/`: Logic that does not use Vue. `radar-engine/` holds the simulation and the radar picture logic. Put its tests in `radar-engine/__tests__/*.test.ts`.
 - `src/plugins/`: Vue plugin setup, for example Vuetify.
 - `src/styles/`: Global SCSS. `settings.scss` sets Vuetify variables.
 
 The `@` alias points to `src/`.
 
 The APIs from `vue` and `vue-router`, and `defineStore` and `storeToRefs` from `pinia`, import automatically. Do not add import lines for them.
+
+## Tests
+
+- Vitest runs all tests in jsdom (`vitest.config.ts`).
+- Put the tests for a folder in its `__tests__/` folder, for example `src/components/__tests__/Radar.test.ts`.
+- Mount components with `mountWithPlugins` from `src/test-utils/mount.ts`. It adds Vuetify and a new testing Pinia for each test.
+- Store actions are spies by default. Set `stubActions: false` when the test needs the real actions. Use `initialState` to set store state before the component mounts.
+- jsdom does not lay out the page. All elements have a size of 0 at position (0, 0). Do not test the layout in component tests.
 
 ## Generated files
 
