@@ -8,7 +8,7 @@ The app uses Vue 3, Vuetify 4, Pinia 3, Vue Router 5 and Vite 8. Refer to `packa
 
 ## Setup
 
-- Use Node.js 26. CI and the `Dockerfile` use this version. The component tests need jsdom, and jsdom does not start on Node.js 20 or earlier.
+- Use Node.js 26. CI and the `Dockerfile` use this version. `.node-version` gives this version to Node.js version managers (for example `fnm`). The component tests need jsdom, and jsdom does not start on Node.js 20 or earlier.
 - Use Yarn 4 through Corepack: `corepack enable`, then `yarn install --immutable`.
 
 ## Commands
