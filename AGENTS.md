@@ -1,0 +1,56 @@
+# AGENTS.md
+
+Mariner's Eye is a web app that simulates the radar of a navigation system. It is a training tool. Crew use it to practise radar navigation when they are not on the boat.
+
+The simulation does not have to model radar physics or vessel motion in the water exactly. It must be sufficiently realistic for training. Do not add physical accuracy that does not help the crew to practise.
+
+The app uses Vue 3, Vuetify 4, Pinia 3, Vue Router 5 and Vite 8. Refer to `package.json` for exact versions.
+
+## Setup
+
+- Use Node.js 26. CI and the `Dockerfile` use this version.
+- Use Yarn 4 through Corepack: `corepack enable`, then `yarn install --immutable`.
+
+## Commands
+
+| Task                   | Command                      | Notes                                                                                                                                                  |
+| ---------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dev server             | `yarn dev`                   | Opens at http://localhost:3000.                                                                                                                        |
+| Unit tests             | `yarn test:unit --run`       | Always add `--run`. Without it, Vitest stays in watch mode and does not stop. To run one file, add a pattern: `yarn test:unit SimulationEngine --run`. |
+| Type check             | `yarn type-check`            | Does not check files in `__tests__/`.                                                                                                                  |
+| Lint                   | `yarn lint`                  | Runs `eslint --fix`. It changes files.                                                                                                                 |
+| Format and file checks | `pre-commit run --all-files` | Runs prettier, codespell and the file checks. Prettier is not a project dependency.                                                                    |
+| Production build       | `yarn build`                 | Runs the type check and `vite build` at the same time. Output goes to `dist/`.                                                                         |
+
+Before you finish a change, run the same checks as CI, in this order:
+
+    yarn install --immutable && yarn type-check && yarn lint && yarn test:unit --run
+
+## Project layout
+
+- `src/pages/`: Routes. Each file is one route. Vue Router makes the routes from the file names. Do not add routes by hand in `src/router/`.
+- `src/layouts/`: Page layouts. `default.vue` applies to all pages.
+- `src/components/`: UI components. They register automatically. Do not import them by hand.
+- `src/composables/`: Shared composition functions (`useXxx`).
+- `src/stores/`: Pinia stores.
+- `src/lib/`: Logic that does not use Vue. `radar-engine/` holds the simulation. Put its tests in `radar-engine/__tests__/*.test.ts`.
+- `src/plugins/`: Vue plugin setup, for example Vuetify.
+- `src/styles/`: Global SCSS. `settings.scss` sets Vuetify variables.
+
+The `@` alias points to `src/`.
+
+The APIs from `vue` and `vue-router`, and `defineStore` and `storeToRefs` from `pinia`, import automatically. Do not add import lines for them.
+
+## Generated files
+
+Vite makes these files again each time `yarn dev` or `yarn build` runs. Do not edit them by hand. Commit the changes that Vite makes to them.
+
+- `src/auto-imports.d.ts`
+- `src/components.d.ts`
+- `src/route-map.d.ts`
+- `.eslintrc-auto-import.json`
+
+## CI and deployment
+
+- `.github/workflows/test-and-build.yml` runs on each push to `main`. It runs the checks above, then builds the `Dockerfile` and pushes the image to GHCR.
+- The image is nginx. It serves the static files from `dist/`.
