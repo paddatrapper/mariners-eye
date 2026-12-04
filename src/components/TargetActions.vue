@@ -10,13 +10,13 @@
           <v-row class="row-info">
             <StatusLabel>HDG</StatusLabel>
             <p class="label-info">
-              {{ displayHeading() }}
+              {{ headingText }}
             </p>
           </v-row>
           <v-row class="row-info">
             <StatusLabel>COG<br>SOG</StatusLabel>
             <p class="label-info">
-              {{ displayCourse() }}<br>{{ displaySpeed() }}
+              {{ courseText }}<br>{{ speedText }}
             </p>
           </v-row>
           <v-row class="row-info">
@@ -24,7 +24,7 @@
               POS
             </StatusLabel>
             <p class="label-info">
-              {{ displayPositionLatitude() }}<br>{{ displayPositionLongitude() }}
+              {{ latitudeText }}<br>{{ longitudeText }}
             </p>
           </v-row>
         </v-col>
@@ -88,34 +88,27 @@
 </template>
 
 <script setup lang="ts">
-  import { ref } from 'vue';
   import StatusLabel from './StatusLabel.vue';
   import ToggleButton from './ToggleButton.vue';
+  import { formatLatitude, formatLongitude } from '@/lib/radar-engine/format';
+  import { localToGeodetic } from '@/lib/radar-engine/geo';
+  import { useRadarStore } from '@/stores/radar';
 
-  const heading = ref(0.0);
-  const course = ref(0.0);
-  const speed = ref(0.0);
-  const position = ref({ latitude: 0.0, longitude: 0.0 });
+  const NO_DATA = '---';
 
-  function displayHeading (): string {
-    return heading.value.toFixed(1) + '°T';
-  }
+  const radarStore = useRadarStore();
+  const ownShip = computed(() => radarStore.ownShip);
+  const position = computed(() =>
+    ownShip.value && radarStore.datum
+      ? localToGeodetic(ownShip.value.position, radarStore.datum)
+      : undefined,
+  );
 
-  function displayCourse (): string {
-    return course.value.toFixed(0) + '°';
-  }
-
-  function displaySpeed (): string {
-    return speed.value.toFixed(1) + ' knts';
-  }
-
-  function displayPositionLatitude (): string {
-    return position.value.latitude.toFixed(5) + ' N';
-  }
-
-  function displayPositionLongitude (): string {
-    return position.value.longitude.toFixed(5) + ' W';
-  }
+  const headingText = computed(() => ownShip.value ? ownShip.value.heading.toFixed(1) + '°T' : NO_DATA);
+  const courseText = computed(() => ownShip.value ? ownShip.value.cog.toFixed(0) + '°' : NO_DATA);
+  const speedText = computed(() => ownShip.value ? ownShip.value.sog.toFixed(1) + ' knts' : NO_DATA);
+  const latitudeText = computed(() => position.value ? formatLatitude(position.value.lat) : NO_DATA);
+  const longitudeText = computed(() => position.value ? formatLongitude(position.value.lon) : NO_DATA);
 </script>
 
 <style scoped>

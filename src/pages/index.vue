@@ -38,10 +38,7 @@
           >
             <v-spacer />
             <v-col cols="1">
-              <Radar
-                :size="radarSize"
-                :is-active="radarTransmitting"
-              />
+              <Radar :size="radarSize" />
             </v-col>
             <v-spacer />
             <v-col cols="3">
@@ -122,11 +119,12 @@
   import RM from '@/components/RM.vue';
   import RangeBearing from '@/components/RangeBearing.vue';
   import CursorInfo from '@/components/CursorInfo.vue';
-  import { onMounted, ref } from 'vue';
+  import { useDisplayStore } from '@/stores/display';
   import { useRadarStore } from '@/stores/radar';
-  import type { RadarScenario } from '@/lib/radar-engine/types';
+  import { demoScenario } from '@/lib/scenarios/demo';
 
   const radarStore = useRadarStore();
+  const displayStore = useDisplayStore();
 
   const minScreenWidth = ref(1280);
   const minScreenHeight = ref(895)
@@ -142,44 +140,18 @@
     testScreenSize();
   }
 
-  // Mock initial scenario
-  const initialScenario: RadarScenario = {
-    id: "initial-scenario",
-    name: "Initial Exercise",
-    datum: { lat: 50.8, lon: -1.0 },
-    landmasses: [],
-    tracks: [
-      {
-        id: "atlantic-85",
-        type: "own-ship",
-        name: "Lifeboat",
-        position: { x: 0, y: 0 },
-        speed: 0,
-        heading: 90,
-        cog: 90,
-        sog: 0,
-        targetSpeed: 25,
-        targetHeading: 90,
-        maxSpeed: 40,
-        maxAcceleration: 5,
-        maxTurnRate: 10,
-      },
-    ],
-  };
-
   onMounted(() => {
-    radarStore.initializeEngine(initialScenario);
+    radarStore.initializeEngine(demoScenario);
+    radarStore.startSimulation();
     onResize();
   });
 
-  const radarTransmitting = ref(false);
+  onUnmounted(() => {
+    radarStore.stopSimulation();
+  });
+
   function onTransmitToggle(isActive: boolean) {
-    radarTransmitting.value = isActive;
-    if (isActive) {
-      radarStore.startRadar();
-    } else {
-      radarStore.stopRadar();
-    }
+    displayStore.setTransmitting(isActive);
   }
 </script>
 

@@ -1,18 +1,25 @@
-import { defineStore } from "pinia";
-import { shallowRef } from "vue";
 import { SimulationEngine } from "@/lib/radar-engine/SimulationEngine";
-import type { RadarTrack, RadarScenario } from "@/lib/radar-engine/types";
+import type {
+  Landmass,
+  RadarTrack,
+  RadarScenario,
+} from "@/lib/radar-engine/types";
 
 export const useRadarStore = defineStore("radar", {
   state: () => ({
     engine: null as SimulationEngine | null,
     tracks: shallowRef<RadarTrack[]>([]),
-    isActive: false,
+    isRunning: false,
   }),
+
+  getters: {
+    ownShip: (state) => state.tracks.find((t) => t.type === "own-ship"),
+    datum: (state) => state.engine?.getDatum(),
+  },
 
   actions: {
     initializeEngine(scenario: RadarScenario) {
-      this.engine = new SimulationEngine(scenario);
+      this.engine = markRaw(new SimulationEngine(scenario));
 
       // Subscribe to engine updates and update shallow reactive state
       this.engine.onUpdate((updatedTracks) => {
@@ -20,17 +27,21 @@ export const useRadarStore = defineStore("radar", {
       });
     },
 
-    startRadar() {
+    activeLandmasses(): Landmass[] {
+      return this.engine?.getActiveLandmasses() ?? [];
+    },
+
+    startSimulation() {
       if (this.engine) {
         this.engine.start();
-        this.isActive = true;
+        this.isRunning = true;
       }
     },
 
-    stopRadar() {
+    stopSimulation() {
       if (this.engine) {
         this.engine.stop();
-        this.isActive = false;
+        this.isRunning = false;
       }
     },
   },

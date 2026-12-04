@@ -10,9 +10,9 @@
         <ToggleButton
           class="btn-display"
           width="90px"
-          @click="orientationToggle"
+          @click="displayStore.toggleOrientation"
         >
-          {{ orientationOptions[orientation] }}
+          {{ displayStore.orientation }}
         </ToggleButton>
       </v-col>
       <v-col cols="3">
@@ -27,6 +27,7 @@
             min-width="30px"
             rounded="0"
             style="z-index: 1;"
+            @click="displayStore.rangeUp"
           />
         </v-row>
         <v-row
@@ -39,6 +40,7 @@
             min-width="30px"
             rounded="0"
             style="z-index: 1;"
+            @click="displayStore.rangeDown"
           />
         </v-row>
       </v-col>
@@ -48,7 +50,7 @@
           density="compact"
         >
           <StatusLabel :width="btnWidth">
-            RNG {{ range }} NM
+            RNG {{ displayStore.range }} NM
           </StatusLabel>
         </v-row>
         <v-row
@@ -58,9 +60,9 @@
           <ToggleButton
             class="btn-display"
             :width="btnWidth"
-            @click="toggleRings"
+            @click="displayStore.toggleRings"
           >
-            RINGS {{ ringsState }}
+            RINGS {{ displayStore.ringsOn ? 'ON' : 'OFF' }}
           </ToggleButton>
         </v-row>
         <v-row
@@ -123,27 +125,12 @@
 </template>
 
 <script setup lang="ts">
-  import { ref } from 'vue';
   import StatusLabel from './StatusLabel.vue';
   import ToggleButton from './ToggleButton.vue';
+  import { useDisplayStore } from '@/stores/display';
 
-  const orientationOptions = ['H-UP', 'N-UP'];
-  const orientation = ref(0)
-  const range = ref(1.5);
-  const btnWidth = ref('125px');
-  const ringsState = ref('OFF');
-
-  function orientationToggle() {
-    orientation.value = (orientation.value + 1) % orientationOptions.length;
-  }
-
-  function toggleRings(isActive: boolean) {
-    if (isActive) {
-      ringsState.value = 'ON';
-    } else {
-      ringsState.value = 'OFF';
-    }
-  }
+  const displayStore = useDisplayStore();
+  const btnWidth = '125px';
 </script>
 
 <style scoped>
