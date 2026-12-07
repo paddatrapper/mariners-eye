@@ -3,6 +3,7 @@ import type { Chart } from "@/lib/chart/types";
 import { computeEchoes } from "@/lib/radar-engine/echoes";
 import { localToGeodetic } from "@/lib/radar-engine/geo";
 import { SimulationEngine } from "@/lib/radar-engine/SimulationEngine";
+import type { Vector2D } from "@/lib/radar-engine/types";
 import {
   chartIds,
   loadChart,
@@ -57,6 +58,16 @@ const file = scenarioFileSchema.parse({
   tide: { set: 90, rate: 2 },
   vessels: [
     { id: "ferry", name: "Ferry", lat: 50.8, lon: -1.3, heading: 0, speed: 12 },
+    {
+      id: "yacht",
+      name: "Yacht",
+      speed: 5,
+      maxTurnRate: 4,
+      route: [
+        { lat: 50.81, lon: -1.31 },
+        { lat: 50.81, lon: -1.29 },
+      ],
+    },
   ],
 });
 
@@ -124,6 +135,29 @@ describe("loadScenario", () => {
   });
 });
 
+describe("vessel routes", () => {
+  it("should start a vessel at its first waypoint, heading for the second", () => {
+    const yacht = loadScenario(file, chart, () => 0).tracks.find(
+      (t) => t.id === "yacht",
+    );
+
+    expect(yacht?.position.y).toBeCloseTo(-0.6, 6);
+    expect(yacht?.heading).toBeCloseTo(90, 6);
+    expect(yacht?.maxTurnRate).toBe(4);
+    expect(yacht?.routeIndex).toBe(1);
+    expect(yacht?.route).toHaveLength(2);
+  });
+
+  it("should not accept a route of one waypoint", () => {
+    const result = scenarioFileSchema.safeParse({
+      ...file,
+      vessels: [{ id: "a", name: "A", speed: 5, route: [datum] }],
+    });
+
+    expect(result.success).toBe(false);
+  });
+});
+
 describe("readScenarioFiles", () => {
   it("should leave out files that are not correct or that use an unknown chart", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -179,4 +213,54 @@ describe("the Calshot scenarios", () => {
     expect(echoes.length).toBeGreaterThan(0);
     expect(elapsed).toBeLessThan(100);
   });
+
+  it("should keep all Free run traffic in the water", async () => {
+    const chart = await loadChart("calshot");
+    const freeRun = scenarioFiles.find((f) => f.id === "free-run")!;
+    const scenario = loadScenario(freeRun, chart!);
+    const edges = scenario.landmasses.flatMap(({ points, closed }) =>
+      points
+        .slice(0, closed ? points.length : -1)
+        .map((a, i) => [a, points[(i + 1) % points.length]] as const),
+    );
+    const vessels = scenario.tracks.filter((t) => t.type === "vessel");
+
+    expect(vessels).toHaveLength(3);
+    for (const vessel of vessels) {
+      const route = vessel.route!;
+      route.forEach((from, i) => {
+        const to = route[(i + 1) % route.length];
+        const crossing = edges.find(([a, b]) => segmentsCross(from, to, a, b));
+        expect(crossing, `${vessel.id} leg ${i}`).toBeUndefined();
+      });
+    }
+  });
+
+  it("should have traffic in 3 NM of the Free run start", async () => {
+    const chart = await loadChart("calshot");
+    const freeRun = scenarioFiles.find((f) => f.id === "free-run")!;
+    const { tracks } = loadScenario(freeRun, chart!);
+    const ownShip = tracks.find((t) => t.type === "own-ship")!;
+
+    const near = tracks.filter(
+      (t) =>
+        t.type === "vessel" &&
+        Math.hypot(
+          t.position.x - ownShip.position.x,
+          t.position.y - ownShip.position.y,
+        ) < 3,
+    );
+    expect(near.length).toBeGreaterThan(0);
+  });
 });
+
+function cross(o: Vector2D, a: Vector2D, b: Vector2D): number {
+  return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+}
+
+function segmentsCross(p1: Vector2D, p2: Vector2D, q1: Vector2D, q2: Vector2D) {
+  return (
+    cross(q1, q2, p1) * cross(q1, q2, p2) < 0 &&
+    cross(p1, p2, q1) * cross(p1, p2, q2) < 0
+  );
+}

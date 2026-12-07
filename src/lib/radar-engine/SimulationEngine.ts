@@ -8,6 +8,7 @@ import type {
 } from "./types";
 import { computeAABB, aabbOverlap, splitLandmass } from "./geo";
 import { normaliseBearing } from "./projection";
+import { steerAlongRoute } from "./routes";
 import type { AABB } from "./geo";
 
 export class SimulationEngine {
@@ -90,6 +91,7 @@ export class SimulationEngine {
 
     for (const track of this.scenario.tracks) {
       if (this.isMoored(track)) continue;
+      steerAlongRoute(track);
       this.updateTrackHeading(track, dtSeconds);
       this.updateTrackSpeed(track, dtSeconds);
       const groundVelocity = this.calculateGroundVelocity(track);

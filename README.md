@@ -52,6 +52,11 @@ Each JSON file in `src/data/scenarios/` is one exercise.
 and longitude in decimal degrees. Headings and the tidal set are in degrees
 true. Speeds and the tidal rate are in knots.
 
+A vessel either goes straight from its position (`lat`, `lon`, `heading`), or
+follows a `route` of waypoints. A vessel with a route starts at the first
+waypoint and goes round the route without end. Make sure that no leg of a route
+crosses land: the tests check this for the Free run.
+
 ### Building for Production
 
 To build your project for production, use:

@@ -24,6 +24,8 @@ export interface RadarTrack {
   maxSpeed: number; // Maximum speed capability
   maxAcceleration: number; // knots per second
   maxTurnRate: number; // degrees per second
+  route?: Vector2D[]; // Waypoints that the track goes round without end
+  routeIndex?: number; // The waypoint that the track goes to
 }
 
 export interface HelmOrders {

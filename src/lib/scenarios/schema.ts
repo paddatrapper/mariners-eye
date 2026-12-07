@@ -9,13 +9,29 @@ const position = z.object({ lat: latitude, lon: longitude });
 
 const start = position.extend({ heading: bearing, speed });
 
-const vessel = position.extend({
+const vesselDetails = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  heading: bearing,
   speed,
   maxSpeed: speed.optional(),
+  maxTurnRate: z.number().positive().optional(), // degrees per second
 });
+
+const straightVessel = vesselDetails.extend({
+  lat: latitude,
+  lon: longitude,
+  heading: bearing,
+});
+
+/**
+ * The vessel starts at the first waypoint and goes round the route without
+ * end. After the last waypoint, it goes to the first again.
+ */
+const routeVessel = vesselDetails.extend({
+  route: z.array(position).min(2),
+});
+
+const vessel = z.union([routeVessel, straightVessel]);
 
 export const scenarioFileSchema = z.object({
   id: z.string().min(1),
@@ -30,3 +46,4 @@ export const scenarioFileSchema = z.object({
 });
 
 export type ScenarioFile = z.infer<typeof scenarioFileSchema>;
+export type ScenarioVessel = z.infer<typeof vessel>;

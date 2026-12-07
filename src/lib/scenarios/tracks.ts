@@ -8,15 +8,18 @@ export interface TrackSetup {
   heading: number;
   speed: number;
   maxSpeed?: number;
+  maxTurnRate?: number;
 }
 
 export const DEFAULT_MAX_SPEED = 40;
 export const ATLANTIC_85_MAX_SPEED = 35;
+export const DEFAULT_MAX_TURN_RATE = 10;
 
 export function track({
   heading,
   speed,
   maxSpeed = DEFAULT_MAX_SPEED,
+  maxTurnRate = DEFAULT_MAX_TURN_RATE,
   ...setup
 }: TrackSetup): RadarTrack {
   return {
@@ -29,6 +32,6 @@ export function track({
     targetSpeed: speed,
     maxSpeed,
     maxAcceleration: 5,
-    maxTurnRate: 10,
+    maxTurnRate,
   };
 }
