@@ -20,4 +20,5 @@ RUN --mount=type=cache,target=/root/.cache/yarn \
 #======================================================================================#
 FROM nginx:1.27-bookworm AS mariners-eye
 
+COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=frontend /build/dist /usr/share/nginx/html

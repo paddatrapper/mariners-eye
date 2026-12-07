@@ -24,7 +24,7 @@ export function useRadarPicture() {
     echoes.value = computeEchoes(
       ownShip,
       radarStore.tracks,
-      radarStore.activeLandmasses(),
+      radarStore.activeLandmasses(displayStore.range),
       displayStore.range,
     ).map((echo) => ({
       ...echo,
@@ -56,7 +56,7 @@ export function useRadarPicture() {
   );
 
   watch(
-    () => [displayStore.range, displayStore.orientation],
+    () => [displayStore.range, displayStore.orientation, radarStore.scenarioId],
     () => {
       if (displayStore.transmitting) refresh();
     },

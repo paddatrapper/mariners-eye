@@ -29,7 +29,7 @@
         stroke-width="2"
       />
       <g
-        v-if="displayStore.transmitting"
+        v-if="displayStore.transmitting && !radarStore.loading"
         clip-path="url(#radar-display-clip)"
       >
         <path
@@ -113,7 +113,8 @@
         {{ degree }}
       </text>
       <text
-        v-if="!displayStore.transmitting"
+        v-if="statusText"
+        data-test="radar-status"
         dominant-baseline="middle"
         fill="white"
         font-size="64"
@@ -122,7 +123,7 @@
         :x="center.x"
         :y="center.y"
       >
-        STANDBY
+        {{ statusText }}
       </text>
     </svg>
   </div>
@@ -177,6 +178,11 @@
   });
 
   const heading = computed(() => radarStore.ownShip?.heading ?? 0);
+  const statusText = computed(() => {
+    if (radarStore.loading) return 'LOADING';
+    if (!displayStore.transmitting) return 'STANDBY';
+    return null;
+  });
   const scaleRotation = computed(() => displayBearing(0, heading.value, displayStore.orientation));
 
   function pointAt (bearing: number, distance: number) {

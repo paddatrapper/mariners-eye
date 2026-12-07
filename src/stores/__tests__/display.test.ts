@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { useDisplayStore } from "../display";
 import { useMarkersStore } from "../markers";
 import { useRadarStore } from "../radar";
-import { demoScenario } from "@/lib/scenarios/demo";
+import { demoScenario } from "@/test-utils/demoScenario";
 import { RANGE_SCALES } from "@/lib/radar-engine/rangeScales";
 
 describe("display store", () => {

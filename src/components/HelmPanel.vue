@@ -4,6 +4,39 @@
     class="helm-panel"
     :width="props.width"
   >
+    <section class="helm-group">
+      <h5>SCENARIO</h5>
+      <v-select
+        data-test="scenario-select"
+        density="compact"
+        hide-details
+        item-title="name"
+        item-value="id"
+        :items="scenarioFiles"
+        :loading="radarStore.loading"
+        :model-value="radarStore.scenarioId"
+        @update:model-value="onSelectScenario"
+      />
+      <p
+        v-if="scenario"
+        class="scenario-description"
+        data-test="scenario-description"
+      >
+        {{ scenario.description }}
+      </p>
+      <v-btn
+        v-if="!radarStore.gpsAvailable"
+        block
+        data-test="show-position"
+        density="compact"
+        :disabled="radarStore.positionRevealed"
+        rounded="0"
+        size="small"
+        @click="radarStore.revealPosition()"
+      >
+        SHOW POSITION
+      </v-btn>
+    </section>
     <h4 class="helm-title">
       HELM
     </h4>
@@ -72,6 +105,7 @@
     SPEED_STEP,
   } from '@/lib/radar-engine/helm';
   import { formatBearing } from '@/lib/radar-engine/format';
+  import { scenarioFiles } from '@/lib/scenarios/catalogue';
   import type { HelmOrders, RadarTrack } from '@/lib/radar-engine/types';
   import { useRadarStore } from '@/stores/radar';
 
@@ -99,6 +133,13 @@
   const radarStore = useRadarStore();
   const ownShip = computed(() => radarStore.ownShip);
   const typedOrders = reactive<Record<GroupId, string>>({ heading: '', speed: '' });
+  const scenario = computed(() => scenarioFiles.find(file => file.id === radarStore.scenarioId));
+
+  function onSelectScenario (id: string) {
+    radarStore.selectScenario(id);
+    // The helm keys do not work while the scenario list has the focus.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  }
 
   function formatSpeed (speed: number): string {
     return speed.toFixed(1) + ' kn';
@@ -187,6 +228,11 @@
   display: flex;
   justify-content: space-between;
   margin-bottom: 4px;
+}
+
+.scenario-description {
+  margin: 4px 0;
+  font-size: 0.8em;
 }
 
 .helm-keys {

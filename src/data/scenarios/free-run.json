@@ -1,0 +1,12 @@
+{
+  "id": "free-run",
+  "name": "Free run from station",
+  "description": "Leave the Calshot station and drive the lifeboat where you like. Slack water and no other traffic. Use it to learn the radar picture of the area.",
+  "chart": "calshot",
+  "datum": { "lat": 50.8202, "lon": -1.3083 },
+  "ownShip": {
+    "starts": [{ "lat": 50.81876, "lon": -1.30012, "heading": 90, "speed": 0 }]
+  },
+  "tide": { "set": 0, "rate": 0 },
+  "vessels": []
+}

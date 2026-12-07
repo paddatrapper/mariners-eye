@@ -30,10 +30,10 @@ repos:
     hooks:
       - id: prettier
         files: \.(md|mdx|yml|yaml|js|jsx|ts|tsx|json|css)$
-        exclude: src/(auto-imports\.d\.ts|components\.d\.ts|route-map\.d\.ts)$
+        exclude: src/(auto-imports\.d\.ts|components\.d\.ts|route-map\.d\.ts|data/charts/.*\.json)$
 
   - repo: https://github.com/codespell-project/codespell
     rev: v2.3.0
     hooks:
       - id: codespell
-        exclude: (yarn\.lock|\.yarn/.*)$
+        exclude: (yarn\.lock|\.yarn/.*|src/data/charts/.*\.json)$

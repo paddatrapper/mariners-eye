@@ -126,7 +126,7 @@
   import HelmPanel from '@/components/HelmPanel.vue';
   import { useDisplayStore } from '@/stores/display';
   import { useRadarStore } from '@/stores/radar';
-  import { demoScenario } from '@/lib/scenarios/demo';
+  import { DEFAULT_SCENARIO_ID } from '@/lib/scenarios/catalogue';
 
   const radarStore = useRadarStore();
   const displayStore = useDisplayStore();
@@ -149,8 +149,7 @@
   }
 
   onMounted(() => {
-    radarStore.initializeEngine(demoScenario);
-    radarStore.startSimulation();
+    radarStore.selectScenario(DEFAULT_SCENARIO_ID);
     onResize();
   });
 

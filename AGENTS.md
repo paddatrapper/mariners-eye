@@ -22,6 +22,7 @@ The app uses Vue 3, Vuetify 4, Pinia 3, Vue Router 5 and Vite 8. Refer to `packa
 | Lint check             | `yarn lint:check`            | Runs `eslint` without changes. Fails on errors and on warnings. CI uses this.                                                                          |
 | Format and file checks | `pre-commit run --all-files` | Runs prettier, codespell and the file checks. Prettier is not a project dependency.                                                                    |
 | Production build       | `yarn build`                 | Runs the type check and `vite build` at the same time. Output goes to `dist/`.                                                                         |
+| Chart data             | `yarn chart:fetch`           | Gets the chart from OpenStreetMap again and writes `src/data/charts/calshot.json`. Run it only when the chart must change. CI does not run it.         |
 
 Before you finish a change, run the same checks as CI, in this order:
 
@@ -34,7 +35,13 @@ Before you finish a change, run the same checks as CI, in this order:
 - `src/components/`: UI components. They register automatically. Do not import them by hand.
 - `src/composables/`: Shared composition functions (`useXxx`).
 - `src/stores/`: Pinia stores.
-- `src/lib/`: Logic that does not use Vue. `radar-engine/` holds the simulation and the radar picture logic. Put its tests in `radar-engine/__tests__/*.test.ts`.
+- `src/lib/`: Logic that does not use Vue. Put the tests for a folder in its `__tests__/*.test.ts`.
+  - `radar-engine/`: The simulation and the radar picture logic.
+  - `chart/`: Changes OpenStreetMap data into a chart. `scripts/fetch-chart.ts` runs this code in Node.js, so these files use relative imports with the `.ts` extension, and not the `@` alias.
+  - `scenarios/`: The scenario file format (`schema.ts`), the list of scenarios and the conversion to a simulation scenario.
+- `src/data/charts/`: Chart files. The data is from OpenStreetMap (ODbL). Do not edit these files by hand. The file name is the chart id. The app loads a chart only when a scenario uses it.
+- `src/data/scenarios/`: Scenario files. Each JSON file is one exercise. The app finds new files automatically.
+- `scripts/`: Scripts that you run by hand.
 - `src/plugins/`: Vue plugin setup, for example Vuetify.
 - `src/styles/`: Global SCSS. `settings.scss` sets Vuetify variables.
 
@@ -62,4 +69,4 @@ Vite makes these files again each time `yarn dev` or `yarn build` runs. Do not e
 ## CI and deployment
 
 - `.github/workflows/test-and-build.yml` runs the checks above on each pull request to `main` and on each push to `main`. Only on a push to `main` does it then build the `Dockerfile` and push the image to GHCR.
-- The image is nginx. It serves the static files from `dist/`.
+- The image is nginx. It serves the static files from `dist/`. `nginx/default.conf` is the server configuration. It compresses text files with gzip.

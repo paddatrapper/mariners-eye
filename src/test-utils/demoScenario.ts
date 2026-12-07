@@ -1,39 +1,5 @@
-import type {
-  RadarScenario,
-  RadarTrack,
-  TrackType,
-  Vector2D,
-} from "@/lib/radar-engine/types";
-
-interface TrackSetup {
-  id: string;
-  type: TrackType;
-  name: string;
-  position: Vector2D;
-  heading: number;
-  speed: number;
-  maxSpeed?: number;
-}
-
-function track({
-  heading,
-  speed,
-  maxSpeed = 40,
-  ...setup
-}: TrackSetup): RadarTrack {
-  return {
-    ...setup,
-    heading,
-    cog: heading,
-    targetHeading: heading,
-    speed,
-    sog: speed,
-    targetSpeed: speed,
-    maxSpeed,
-    maxAcceleration: 5,
-    maxTurnRate: 10,
-  };
-}
+import type { RadarScenario } from "@/lib/radar-engine/types";
+import { ATLANTIC_85_MAX_SPEED, track } from "@/lib/scenarios/tracks";
 
 // Land shapes are approximate. They are not real coastline.
 export const demoScenario: RadarScenario = {
@@ -44,7 +10,8 @@ export const demoScenario: RadarScenario = {
     {
       id: "north-shore",
       name: "North Shore",
-      polygon: [
+      closed: true,
+      points: [
         { x: -4, y: 1.2 },
         { x: -2.5, y: 1.0 },
         { x: -1.2, y: 1.3 },
@@ -59,7 +26,8 @@ export const demoScenario: RadarScenario = {
     {
       id: "small-island",
       name: "Small Island",
-      polygon: [
+      closed: true,
+      points: [
         { x: 2.0, y: 0.4 },
         { x: 2.6, y: 0.3 },
         { x: 3.1, y: 0.5 },
@@ -76,7 +44,7 @@ export const demoScenario: RadarScenario = {
       position: { x: 0, y: 0 },
       heading: 90,
       speed: 10,
-      maxSpeed: 35, // Atlantic 85 top speed
+      maxSpeed: ATLANTIC_85_MAX_SPEED,
     }),
     track({
       id: "east-cardinal",

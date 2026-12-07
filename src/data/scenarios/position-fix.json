@@ -1,0 +1,20 @@
+{
+  "id": "position-fix",
+  "name": "Search position fix",
+  "description": "The lifeboat is at an unknown position in the central Solent and the GPS has failed. Use EBL and VRM on charted features to find your position, then use SHOW POSITION to check it.",
+  "chart": "calshot",
+  "datum": { "lat": 50.8202, "lon": -1.3083 },
+  "ownShip": {
+    "starts": [
+      { "lat": 50.785, "lon": -1.27, "heading": 90, "speed": 0 },
+      { "lat": 50.775, "lon": -1.325, "heading": 270, "speed": 0 },
+      { "lat": 50.8, "lon": -1.23, "heading": 180, "speed": 0 },
+      { "lat": 50.77, "lon": -1.37, "heading": 45, "speed": 0 },
+      { "lat": 50.835, "lon": -1.315, "heading": 135, "speed": 0 },
+      { "lat": 50.79, "lon": -1.33, "heading": 0, "speed": 0 }
+    ]
+  },
+  "tide": { "set": 70, "rate": 2 },
+  "vessels": [],
+  "gpsAvailable": false
+}

@@ -60,7 +60,7 @@
 
   const cursorPosition = computed(() => {
     const ownShip = radarStore.ownShip;
-    if (!cursorFromOwnShip.value || !ownShip || !radarStore.datum) return undefined;
+    if (!cursorFromOwnShip.value || !ownShip || !radarStore.datum || !radarStore.positionKnown) return undefined;
     return localToGeodetic(fromPolar(cursorFromOwnShip.value, ownShip.position), radarStore.datum);
   });
 

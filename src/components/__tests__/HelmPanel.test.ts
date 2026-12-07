@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { VueWrapper } from "@vue/test-utils";
 import HelmPanel from "../HelmPanel.vue";
-import { demoScenario } from "@/lib/scenarios/demo";
+import { demoScenario } from "@/test-utils/demoScenario";
 import { useRadarStore } from "@/stores/radar";
 import { mountWithPlugins } from "@/test-utils/mount";
 
@@ -79,5 +79,32 @@ describe("HelmPanel", () => {
     pressKey(input.element, "ArrowRight");
     pressKey(input.element, "KeyD");
     expect(useRadarStore().orderOwnShip).not.toHaveBeenCalled();
+  });
+
+  it("should load the scenario that the trainee selects and show its description", async () => {
+    const panel = mountWithPlugins(HelmPanel, {
+      props: { width: 220 },
+      initialState: { radar: { scenarioId: "free-run" } },
+    });
+
+    expect(panel.find('[data-test="scenario-description"]').text()).toContain(
+      "Calshot station",
+    );
+    panel
+      .findComponent({ name: "VSelect" })
+      .vm.$emit("update:modelValue", "position-fix");
+    expect(useRadarStore().selectScenario).toHaveBeenCalledWith("position-fix");
+  });
+
+  it("should show the position on request only when there is no GPS", async () => {
+    const withGps = mountWithPlugins(HelmPanel, { props: { width: 220 } });
+    expect(withGps.find('[data-test="show-position"]').exists()).toBe(false);
+
+    const withoutGps = mountWithPlugins(HelmPanel, {
+      props: { width: 220 },
+      initialState: { radar: { gpsAvailable: false } },
+    });
+    await withoutGps.find('[data-test="show-position"]').trigger("click");
+    expect(useRadarStore().revealPosition).toHaveBeenCalled();
   });
 });

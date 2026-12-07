@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Radar from "../Radar.vue";
-import { demoScenario } from "@/lib/scenarios/demo";
+import { demoScenario } from "@/test-utils/demoScenario";
 import { useDisplayStore } from "@/stores/display";
 import { useMarkersStore } from "@/stores/markers";
 import { useRadarStore } from "@/stores/radar";
@@ -39,6 +39,21 @@ describe("Radar", () => {
 
     expect(wrapper.text()).not.toContain("STANDBY");
     expect(wrapper.find("path").attributes("d")).not.toBe("");
+    wrapper.unmount();
+  });
+
+  it("should show LOADING and no echoes while a scenario loads", () => {
+    const wrapper = mountWithPlugins(Radar, {
+      props: { size: SIZE },
+      stubActions: false,
+      initialState: {
+        radar: { tracks: demoScenario.tracks, loadingScenarioId: "free-run" },
+        display: { transmitting: true },
+      },
+    });
+
+    expect(wrapper.find('[data-test="radar-status"]').text()).toBe("LOADING");
+    expect(wrapper.find("path").exists()).toBe(false);
     wrapper.unmount();
   });
 

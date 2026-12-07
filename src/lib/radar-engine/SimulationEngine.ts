@@ -6,7 +6,7 @@ import type {
   HelmOrders,
   Vector2D,
 } from "./types";
-import { computeAABB, aabbOverlap } from "./geo";
+import { computeAABB, aabbOverlap, splitLandmass } from "./geo";
 import { normaliseBearing } from "./projection";
 import type { AABB } from "./geo";
 
@@ -25,17 +25,18 @@ export class SimulationEngine {
     SimulationEngine.TICK_RATE_MS / SimulationEngine.MS_PER_HOUR;
   private static readonly MAXIMUM_RADIUS = 50; // NM
   private static readonly MAXIMUM_RADAR_DISTANCE = 12; // NM
+  private static readonly CHUNK_POINTS = 64;
 
   constructor(initialScenario: RadarScenario) {
     this.scenario = JSON.parse(JSON.stringify(initialScenario));
+    this.drift = { ...(this.scenario.drift ?? { x: 0, y: 0 }) };
     this.cacheLandmassAABBs();
   }
 
   private cacheLandmassAABBs() {
-    this.cachedLandmasses = this.scenario.landmasses.map((land) => ({
-      ...land,
-      aabb: computeAABB(land.polygon),
-    }));
+    this.cachedLandmasses = this.scenario.landmasses
+      .flatMap((land) => splitLandmass(land, SimulationEngine.CHUNK_POINTS))
+      .map((land) => ({ ...land, aabb: computeAABB(land.points) }));
   }
 
   public setDrift(drift: Vector2D) {
@@ -215,23 +216,30 @@ export class SimulationEngine {
   }
 
   /**
-   * Filters landmasses using Axis-Aligned Bounding Box (AABB) intersection check
-   * against a 12 NM active radar circle around the own-ship.
+   * Gives the parts of the landmasses that can be in the given range of the
+   * own ship. Long lines are split into parts, so that a short range uses
+   * fewer edges.
    */
-  public getActiveLandmasses(): Landmass[] {
+  public getActiveLandmasses(
+    range: number = SimulationEngine.MAXIMUM_RADAR_DISTANCE,
+  ): Landmass[] {
     const ownShip = this.scenario.tracks.find((t) => t.type === "own-ship");
     if (!ownShip) return [];
 
+    const searchDistance = Math.min(
+      range,
+      SimulationEngine.MAXIMUM_RADAR_DISTANCE,
+    );
     const radarAABB: AABB = {
-      minX: ownShip.position.x - SimulationEngine.MAXIMUM_RADAR_DISTANCE,
-      maxX: ownShip.position.x + SimulationEngine.MAXIMUM_RADAR_DISTANCE,
-      minY: ownShip.position.y - SimulationEngine.MAXIMUM_RADAR_DISTANCE,
-      maxY: ownShip.position.y + SimulationEngine.MAXIMUM_RADAR_DISTANCE,
+      minX: ownShip.position.x - searchDistance,
+      maxX: ownShip.position.x + searchDistance,
+      minY: ownShip.position.y - searchDistance,
+      maxY: ownShip.position.y + searchDistance,
     };
 
     return this.cachedLandmasses
       .filter((land) => aabbOverlap(land.aabb, radarAABB))
-      .map(({ id, name, polygon }) => ({ id, name, polygon }));
+      .map(({ id, name, closed, points }) => ({ id, name, closed, points }));
   }
 
   public getDatum(): GeodeticCoord {

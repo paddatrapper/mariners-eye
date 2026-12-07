@@ -1,4 +1,4 @@
-import type { Vector2D, GeodeticCoord } from "./types";
+import type { GeodeticCoord, Landmass, Vector2D } from "./types";
 
 const NM_PER_DEGREE_LAT = 60.0;
 
@@ -85,4 +85,26 @@ export function rayHitDistance(
   const edgeFraction = cross(offset, direction) / denominator;
   if (distance < 0 || edgeFraction < 0 || edgeFraction > 1) return null;
   return distance;
+}
+
+/**
+ * Splits a landmass into open parts of at most maxPoints points. Next parts
+ * share their end points, so no edge is lost. A closed landmass also keeps
+ * its closing edge.
+ */
+export function splitLandmass(land: Landmass, maxPoints: number): Landmass[] {
+  const points = land.closed ? [...land.points, land.points[0]] : land.points;
+  if (points.length <= maxPoints) {
+    return [land];
+  }
+  const parts: Landmass[] = [];
+  for (let start = 0; start < points.length - 1; start += maxPoints - 1) {
+    parts.push({
+      id: `${land.id}-${parts.length}`,
+      name: land.name,
+      closed: false,
+      points: points.slice(start, start + maxPoints),
+    });
+  }
+  return parts;
 }

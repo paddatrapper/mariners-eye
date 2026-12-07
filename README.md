@@ -30,6 +30,28 @@ yarn type-check
 yarn lint
 ```
 
+### Chart data
+
+The chart in `src/data/charts/calshot.json` comes from
+[OpenStreetMap](https://www.openstreetmap.org/copyright). It is available under
+the Open Database License (ODbL) 1.0, © OpenStreetMap contributors.
+
+To get the chart data again, run:
+
+```bash
+yarn chart:fetch
+```
+
+Set `OVERPASS_URL` to use a different Overpass server. Examine the changes
+before you commit them.
+
+### Scenarios
+
+Each JSON file in `src/data/scenarios/` is one exercise.
+`src/lib/scenarios/schema.ts` gives the file format. Positions are latitude
+and longitude in decimal degrees. Headings and the tidal set are in degrees
+true. Speeds and the tidal rate are in knots.
+
 ### Building for Production
 
 To build your project for production, use:

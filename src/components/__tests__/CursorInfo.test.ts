@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import CursorInfo from "../CursorInfo.vue";
-import { demoScenario } from "@/lib/scenarios/demo";
+import { demoScenario } from "@/test-utils/demoScenario";
 import { useDisplayStore } from "@/stores/display";
 import { useRadarStore } from "@/stores/radar";
 import { mountWithPlugins } from "@/test-utils/mount";
@@ -41,5 +41,22 @@ describe("CursorInfo", () => {
       "0.750 NM",
       "000°T",
     ]);
+  });
+
+  it("should show distance and bearing but no position when there is no GPS", async () => {
+    const wrapper = mountWithPlugins(CursorInfo, { stubActions: false });
+    const radar = useRadarStore();
+    radar.initializeEngine({ ...demoScenario, gpsAvailable: false });
+    const display = useDisplayStore();
+    display.orientation = "N-UP";
+    display.cursor = cursorHalfwayUp;
+    display.setTransmitting(true);
+    await nextTick();
+
+    expect(readout(wrapper)).toEqual(["---", "---", "0.750 NM", "000°T"]);
+
+    radar.revealPosition();
+    await nextTick();
+    expect(readout(wrapper)[0]).toBe("50°48.750'N");
   });
 });

@@ -31,10 +31,15 @@ export interface HelmOrders {
   speed?: number; // knots through the water
 }
 
+/**
+ * A coastline or a structure. If closed is true, the last point connects to
+ * the first point.
+ */
 export interface Landmass {
   id: string;
   name: string;
-  polygon: Vector2D[]; // Closed loop of points defining the coast
+  closed: boolean;
+  points: Vector2D[];
 }
 
 export interface RadarScenario {
@@ -43,4 +48,6 @@ export interface RadarScenario {
   datum: GeodeticCoord;
   tracks: RadarTrack[];
   landmasses: Landmass[];
+  drift?: Vector2D; // Tidal stream (knots, x east and y north)
+  gpsAvailable?: boolean;
 }

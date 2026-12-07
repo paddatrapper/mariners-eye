@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import RangeBearing from "../RangeBearing.vue";
-import { demoScenario } from "@/lib/scenarios/demo";
+import { demoScenario } from "@/test-utils/demoScenario";
 import { useMarkersStore } from "@/stores/markers";
 import { mountWithPlugins } from "@/test-utils/mount";
 

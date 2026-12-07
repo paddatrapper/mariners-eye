@@ -99,7 +99,7 @@
   const radarStore = useRadarStore();
   const ownShip = computed(() => radarStore.ownShip);
   const position = computed(() =>
-    ownShip.value && radarStore.datum
+    ownShip.value && radarStore.datum && radarStore.positionKnown
       ? localToGeodetic(ownShip.value.position, radarStore.datum)
       : undefined,
   );

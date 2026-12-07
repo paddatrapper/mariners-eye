@@ -10,7 +10,8 @@ const mockScenario: RadarScenario = {
     {
       id: "isle-of-wight-close",
       name: "Close Island",
-      polygon: [
+      closed: true,
+      points: [
         { x: 1, y: 1 },
         { x: 3, y: 1 },
         { x: 3, y: 3 },
@@ -20,7 +21,8 @@ const mockScenario: RadarScenario = {
     {
       id: "france-far",
       name: "Far Continent",
-      polygon: [
+      closed: true,
+      points: [
         { x: 30, y: 30 },
         { x: 32, y: 30 },
         { x: 32, y: 32 },
@@ -184,6 +186,41 @@ describe("SimulationEngine Kinematics", () => {
 
     expect(activeLand).toHaveLength(1);
     expect(activeLand[0].id).toBe("isle-of-wight-close");
+  });
+
+  it("should give only the landmasses near the selected range", () => {
+    const engine = new SimulationEngine(mockScenario);
+
+    expect(engine.getActiveLandmasses(0.5)).toHaveLength(0);
+    expect(engine.getActiveLandmasses(1.5)).toHaveLength(1);
+  });
+
+  it("should split a long coastline into parts", () => {
+    const longCoast = Array.from({ length: 200 }, (_, i) => ({
+      x: -10 + i * 0.1,
+      y: 0.5,
+    }));
+    const engine = new SimulationEngine({
+      ...mockScenario,
+      landmasses: [
+        { id: "coast", name: "Coast", closed: false, points: longCoast },
+      ],
+    });
+
+    const nearParts = engine.getActiveLandmasses(1);
+    const allParts = engine.getActiveLandmasses(12);
+    expect(nearParts.length).toBeGreaterThan(0);
+    expect(nearParts.length).toBeLessThan(allParts.length);
+    expect(allParts.every((part) => part.points.length <= 64)).toBe(true);
+  });
+
+  it("should use the tidal stream of the scenario", () => {
+    const engine = new SimulationEngine({
+      ...mockScenario,
+      drift: { x: 1, y: 2 },
+    });
+
+    expect(engine.getDrift()).toEqual({ x: 1, y: 2 });
   });
 
   it("should keep buoys at their moored position when there is drift", () => {

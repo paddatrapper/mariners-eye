@@ -32,6 +32,16 @@
       >
         GPL-3+ License
       </a>
+      —
+      Chart data &copy;
+      <a
+        class="text-decoration-none on-surface"
+        href="https://www.openstreetmap.org/copyright"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        OpenStreetMap contributors
+      </a>
     </div>
   </v-footer>
 </template>

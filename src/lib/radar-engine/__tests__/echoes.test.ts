@@ -30,7 +30,8 @@ const ownShip = trackAt("own", { x: 0, y: 0 });
 const northLand: Landmass = {
   id: "north",
   name: "North",
-  polygon: [
+  closed: true,
+  points: [
     { x: -1, y: 2 },
     { x: 1, y: 2 },
     { x: 1, y: 3 },
@@ -72,6 +73,27 @@ describe("computeEchoes", () => {
       Math.hypot(2, 2),
       5,
     );
+  });
+
+  it("should not join the ends of an open coastline", () => {
+    // A bay that is open to the west.
+    const bay: Landmass = {
+      id: "bay",
+      name: "Bay",
+      closed: false,
+      points: [
+        { x: -1, y: 2 },
+        { x: 1, y: 2 },
+        { x: 1, y: -2 },
+        { x: -1, y: -2 },
+      ],
+    };
+    const bearingsWithLand = (land: Landmass) =>
+      landEchoes(computeEchoes(ownShip, [], [land], 3)).map((e) => e.bearing);
+
+    expect(bearingsWithLand(bay)).toContain(90);
+    expect(bearingsWithLand(bay)).not.toContain(270);
+    expect(bearingsWithLand({ ...bay, closed: true })).toContain(270);
   });
 
   it("should not show echoes past the selected range", () => {

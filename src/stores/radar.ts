@@ -5,27 +5,71 @@ import type {
   RadarTrack,
   RadarScenario,
 } from "@/lib/radar-engine/types";
+import { loadChart, scenarioFiles } from "@/lib/scenarios/catalogue";
+import { loadScenario } from "@/lib/scenarios/load";
+import { useMarkersStore } from "@/stores/markers";
 
 export const useRadarStore = defineStore("radar", {
   state: () => ({
     engine: null as SimulationEngine | null,
     tracks: shallowRef<RadarTrack[]>([]),
     isRunning: false,
+    scenarioId: null as string | null,
+    loadingScenarioId: null as string | null,
+    gpsAvailable: true,
+    positionRevealed: false,
   }),
 
   getters: {
     ownShip: (state) => state.tracks.find((t) => t.type === "own-ship"),
     datum: (state) => state.engine?.getDatum(),
+    positionKnown: (state) => state.gpsAvailable || state.positionRevealed,
+    loading: (state) => state.loadingScenarioId !== null,
   },
 
   actions: {
     initializeEngine(scenario: RadarScenario) {
       this.engine = markRaw(new SimulationEngine(scenario));
+      this.gpsAvailable = scenario.gpsAvailable ?? true;
+      this.positionRevealed = false;
+      this.tracks = scenario.tracks;
 
       // Subscribe to engine updates and update shallow reactive state
       this.engine.onUpdate((updatedTracks) => {
         this.tracks = updatedTracks;
       });
+    },
+
+    /**
+     * Loads the scenario file with the given id and its chart, then starts it
+     * in place of the current scenario. All markers are turned off. If the
+     * trainee selects a different scenario during the load, only the last
+     * selection is started.
+     */
+    async selectScenario(id: string) {
+      const file = scenarioFiles.find((scenario) => scenario.id === id);
+      if (!file) return;
+
+      this.loadingScenarioId = id;
+      let chart;
+      try {
+        chart = await loadChart(file.chart);
+      } catch (error) {
+        console.error(`Cannot load the chart "${file.chart}":`, error);
+      }
+      if (this.loadingScenarioId !== id) return;
+      this.loadingScenarioId = null;
+      if (!chart) return;
+
+      this.stopSimulation();
+      useMarkersStore().$reset();
+      this.initializeEngine(loadScenario(file, chart));
+      this.scenarioId = id;
+      this.startSimulation();
+    },
+
+    revealPosition() {
+      this.positionRevealed = true;
     },
 
     orderOwnShip(orders: HelmOrders) {
@@ -34,8 +78,8 @@ export const useRadarStore = defineStore("radar", {
       }
     },
 
-    activeLandmasses(): Landmass[] {
-      return this.engine?.getActiveLandmasses() ?? [];
+    activeLandmasses(range?: number): Landmass[] {
+      return this.engine?.getActiveLandmasses(range) ?? [];
     },
 
     startSimulation() {
