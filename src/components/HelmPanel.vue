@@ -47,18 +47,20 @@
     >
       <h5>{{ group.title }}</h5>
       <table class="helm-values">
-        <tr>
-          <th>ORDERED</th>
-          <td :data-test="`${group.id}-ordered`">
-            {{ group.ordered }}
-          </td>
-        </tr>
-        <tr>
-          <th>ACTUAL</th>
-          <td :data-test="`${group.id}-actual`">
-            {{ group.actual }}
-          </td>
-        </tr>
+        <tbody>
+          <tr>
+            <th>ORDERED</th>
+            <td :data-test="`${group.id}-ordered`">
+              {{ group.ordered }}
+            </td>
+          </tr>
+          <tr>
+            <th>ACTUAL</th>
+            <td :data-test="`${group.id}-actual`">
+              {{ group.actual }}
+            </td>
+          </tr>
+        </tbody>
       </table>
       <div class="helm-steps">
         <v-btn
