@@ -19,12 +19,13 @@ The app uses Vue 3, Vuetify 4, Pinia 3, Vue Router 5 and Vite 8. Refer to `packa
 | Unit tests             | `yarn test:unit --run`       | Always add `--run`. Without it, Vitest stays in watch mode and does not stop. To run one file, add a pattern: `yarn test:unit SimulationEngine --run`. |
 | Type check             | `yarn type-check`            | Also checks the test files.                                                                                                                            |
 | Lint                   | `yarn lint`                  | Runs `eslint --fix`. It changes files.                                                                                                                 |
+| Lint check             | `yarn lint:check`            | Runs `eslint` without changes. Fails on errors and on warnings. CI uses this.                                                                          |
 | Format and file checks | `pre-commit run --all-files` | Runs prettier, codespell and the file checks. Prettier is not a project dependency.                                                                    |
 | Production build       | `yarn build`                 | Runs the type check and `vite build` at the same time. Output goes to `dist/`.                                                                         |
 
 Before you finish a change, run the same checks as CI, in this order:
 
-    yarn install --immutable && yarn type-check && yarn lint && yarn test:unit --run
+    yarn install --immutable && yarn type-check && yarn lint:check && yarn test:unit --run && yarn build-only
 
 ## Project layout
 
@@ -60,5 +61,5 @@ Vite makes these files again each time `yarn dev` or `yarn build` runs. Do not e
 
 ## CI and deployment
 
-- `.github/workflows/test-and-build.yml` runs on each push to `main`. It runs the checks above, then builds the `Dockerfile` and pushes the image to GHCR.
+- `.github/workflows/test-and-build.yml` runs the checks above on each pull request to `main` and on each push to `main`. Only on a push to `main` does it then build the `Dockerfile` and push the image to GHCR.
 - The image is nginx. It serves the static files from `dist/`.
