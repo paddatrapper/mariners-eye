@@ -18,6 +18,7 @@ declare module 'vue' {
     Gain: typeof import('./components/Gain.vue')['default']
     HelmPanel: typeof import('./components/HelmPanel.vue')['default']
     List: typeof import('./components/List.vue')['default']
+    MarkerButton: typeof import('./components/MarkerButton.vue')['default']
     MessageList: typeof import('./components/MessageList.vue')['default']
     PowerControls: typeof import('./components/PowerControls.vue')['default']
     Radar: typeof import('./components/Radar.vue')['default']

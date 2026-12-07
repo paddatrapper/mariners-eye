@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Radar from "../Radar.vue";
 import { demoScenario } from "@/lib/scenarios/demo";
 import { useDisplayStore } from "@/stores/display";
+import { useMarkersStore } from "@/stores/markers";
 import { useRadarStore } from "@/stores/radar";
 import { mountWithPlugins } from "@/test-utils/mount";
 
@@ -58,6 +59,108 @@ describe("Radar", () => {
 
     await svg.trigger("mouseleave");
     expect(display.setCursor).toHaveBeenLastCalledWith(null);
+    wrapper.unmount();
+  });
+});
+
+describe("Radar markers", () => {
+  const cursorOnPil1Centre = { displayBearing: 90, radiusFraction: 0.25 };
+
+  function mountWithMarkers(
+    state: { transmitting?: boolean; adjusting?: string | null } = {},
+  ) {
+    return mountWithPlugins(Radar, {
+      props: { size: SIZE },
+      initialState: {
+        display: {
+          transmitting: state.transmitting ?? true,
+          cursor: cursorOnPil1Centre,
+        },
+        markers: {
+          values: { ebl1: 30, ebl2: null, vrm1: 0.6, vrm2: null },
+          adjusting: state.adjusting ?? null,
+          pils: { pil1: { angle: 0, offset: 0.375 }, pil2: null },
+        },
+      },
+    });
+  }
+
+  it("should draw the markers that are on while transmitting", () => {
+    const wrapper = mountWithMarkers();
+
+    expect(wrapper.find('[data-test="ebl1"]').exists()).toBe(true);
+    expect(wrapper.find('[data-test="vrm1"]').exists()).toBe(true);
+    expect(wrapper.findAll('[data-test="pil1"]')).toHaveLength(2);
+    expect(wrapper.find('[data-test="ebl2"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("should not draw markers in standby", () => {
+    const wrapper = mountWithMarkers({ transmitting: false });
+
+    expect(wrapper.find('[data-test="ebl1"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test="pil1"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("should accept the marker being adjusted on a left click", async () => {
+    const wrapper = mountWithMarkers({ adjusting: "ebl2" });
+
+    expect(wrapper.find("svg").classes()).toContain("hide-cursor");
+    await wrapper.find("svg").trigger("click");
+    expect(useMarkersStore().accept).toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it("should adjust the marker from the mouse movement anywhere on the page", () => {
+    const wrapper = mountWithMarkers();
+    const markers = useMarkersStore();
+    markers.adjusting = "vrm1";
+
+    const movement = new MouseEvent("mousemove");
+    Object.defineProperties(movement, {
+      movementX: { value: 3 },
+      movementY: { value: 10 },
+    });
+    window.dispatchEvent(movement);
+    expect(markers.nudge).toHaveBeenCalledWith(3, 10, 1.5 / RADIUS, 1.5);
+
+    markers.adjusting = null;
+    window.dispatchEvent(movement);
+    expect(markers.nudge).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
+
+  it("should cancel the adjustment on a right mouse button press anywhere", () => {
+    const wrapper = mountWithMarkers();
+    const markers = useMarkersStore();
+    markers.adjusting = "ebl1";
+
+    window.dispatchEvent(new MouseEvent("mousedown", { button: 0 }));
+    expect(markers.cancel).not.toHaveBeenCalled();
+    window.dispatchEvent(new MouseEvent("mousedown", { button: 2 }));
+    expect(markers.cancel).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
+
+  it("should grab a PIL at the centre of a line on a left click", async () => {
+    const wrapper = mountWithMarkers();
+
+    expect(wrapper.find("svg").classes()).not.toContain("hide-cursor");
+    await wrapper.find("svg").trigger("click");
+    expect(useMarkersStore().grabPil).toHaveBeenCalledWith(
+      "pil1",
+      "centre",
+      -90,
+    );
+    wrapper.unmount();
+  });
+
+  it("should cancel on a right click", async () => {
+    const wrapper = mountWithMarkers({ adjusting: "vrm1" });
+
+    await wrapper.find("svg").trigger("contextmenu");
+    expect(useMarkersStore().cancel).toHaveBeenCalled();
     wrapper.unmount();
   });
 });

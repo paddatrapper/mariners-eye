@@ -2,6 +2,11 @@ import type { Vector2D } from "./types";
 
 export type Orientation = "H-UP" | "N-UP";
 
+export interface ScreenCursor {
+  displayBearing: number; // degrees from the top of the display
+  radiusFraction: number; // 0 at the centre, 1 at the edge of the display
+}
+
 export interface PolarPosition {
   range: number; // NM
   bearing: number; // degrees True

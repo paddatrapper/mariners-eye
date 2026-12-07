@@ -2,12 +2,9 @@ import {
   DEFAULT_RANGE_INDEX,
   RANGE_SCALES,
 } from "@/lib/radar-engine/rangeScales";
-import type { Orientation } from "@/lib/radar-engine/projection";
-
-export interface ScreenCursor {
-  displayBearing: number; // degrees from the top of the display
-  radiusFraction: number; // 0 at the centre, 1 at the edge of the display
-}
+import type { Orientation, ScreenCursor } from "@/lib/radar-engine/projection";
+import { useMarkersStore } from "./markers";
+import { useRadarStore } from "./radar";
 
 export const useDisplayStore = defineStore("display", {
   state: () => ({
@@ -37,7 +34,11 @@ export const useDisplayStore = defineStore("display", {
     },
 
     toggleOrientation() {
-      this.orientation = this.orientation === "H-UP" ? "N-UP" : "H-UP";
+      const from = this.orientation;
+      const to = from === "H-UP" ? "N-UP" : "H-UP";
+      const heading = useRadarStore().ownShip?.heading ?? 0;
+      useMarkersStore().keepTrueDirections(heading, from, to);
+      this.orientation = to;
     },
 
     setTransmitting(transmitting: boolean) {

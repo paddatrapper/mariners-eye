@@ -27,3 +27,7 @@ export function formatBearing(bearing: number): string {
   const wholeDegrees = Math.round(bearing) % 360;
   return `${String(wholeDegrees).padStart(3, "0")}°T`;
 }
+
+export function formatDistance(nauticalMiles: number): string {
+  return `${nauticalMiles.toFixed(3)} NM`;
+}

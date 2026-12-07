@@ -10,7 +10,7 @@
       rounded="0"
       variant="flat"
       :width="props.width"
-      :color="isActive ? '#2be32e' : '#fff434'"
+      :color="(props.selected ?? isActive) ? '#2be32e' : '#fff434'"
       @click="onClick"
     >
       <template v-if="configuredVariant === 'full'">
@@ -45,9 +45,19 @@
     width?: string;
     variant?: Variant;
     exclusive?: boolean;
+    selected?: boolean;
   }
 
-  const props = defineProps<ToggleButtonProps>()
+  // When the parent gives selected, the parent controls the colour.
+  const props = withDefaults(defineProps<ToggleButtonProps>(), {
+    id: undefined,
+    class: undefined,
+    height: undefined,
+    justify: 'default',
+    width: undefined,
+    variant: 'full',
+    selected: undefined,
+  })
   const emit = defineEmits<{
     (e: 'click', isActive: boolean): void
   }>();
@@ -74,12 +84,12 @@
   if (props.class) {
     btnClass.value += ' ' + props.class;
   }
-  const configuredVariant = ref<Variant>(props.variant ?? 'full');
-  const configuredJustification = ref<Justify>(props.justify ?? 'default');
+  const configuredVariant = ref<Variant>(props.variant);
+  const configuredJustification = ref<Justify>(props.justify);
   const divClass = ref('container-btn-toggle justify-' + configuredJustification.value);
 
   function onClick() {
-    toggle();
+    if (props.selected === undefined) toggle();
     emit('click', isActive.value);
   }
 </script>
