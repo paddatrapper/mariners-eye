@@ -3,9 +3,11 @@ import type {
   RadarTrack,
   Landmass,
   GeodeticCoord,
+  HelmOrders,
   Vector2D,
 } from "./types";
 import { computeAABB, aabbOverlap } from "./geo";
+import { normaliseBearing } from "./projection";
 import type { AABB } from "./geo";
 
 export class SimulationEngine {
@@ -42,6 +44,22 @@ export class SimulationEngine {
 
   public getDrift(): Vector2D {
     return { ...this.drift };
+  }
+
+  /**
+   * Gives a new heading and speed to a track. The track turns and changes
+   * speed at its own limits.
+   */
+  public setOrders(trackId: string, orders: HelmOrders) {
+    const track = this.scenario.tracks.find((t) => t.id === trackId);
+    if (!track || this.isMoored(track)) return;
+
+    if (orders.heading !== undefined) {
+      track.targetHeading = normaliseBearing(orders.heading);
+    }
+    if (orders.speed !== undefined) {
+      track.targetSpeed = Math.max(0, Math.min(track.maxSpeed, orders.speed));
+    }
   }
 
   public start() {

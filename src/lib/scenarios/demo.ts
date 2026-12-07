@@ -12,9 +12,15 @@ interface TrackSetup {
   position: Vector2D;
   heading: number;
   speed: number;
+  maxSpeed?: number;
 }
 
-function track({ heading, speed, ...setup }: TrackSetup): RadarTrack {
+function track({
+  heading,
+  speed,
+  maxSpeed = 40,
+  ...setup
+}: TrackSetup): RadarTrack {
   return {
     ...setup,
     heading,
@@ -23,7 +29,7 @@ function track({ heading, speed, ...setup }: TrackSetup): RadarTrack {
     speed,
     sog: speed,
     targetSpeed: speed,
-    maxSpeed: 40,
+    maxSpeed,
     maxAcceleration: 5,
     maxTurnRate: 10,
   };
@@ -70,6 +76,7 @@ export const demoScenario: RadarScenario = {
       position: { x: 0, y: 0 },
       heading: 90,
       speed: 10,
+      maxSpeed: 35, // Atlantic 85 top speed
     }),
     track({
       id: "east-cardinal",

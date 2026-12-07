@@ -26,6 +26,11 @@ export interface RadarTrack {
   maxTurnRate: number; // degrees per second
 }
 
+export interface HelmOrders {
+  heading?: number; // degrees True
+  speed?: number; // knots through the water
+}
+
 export interface Landmass {
   id: string;
   name: string;

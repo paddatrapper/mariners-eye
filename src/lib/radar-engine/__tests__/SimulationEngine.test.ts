@@ -256,4 +256,67 @@ describe("SimulationEngine Kinematics", () => {
 
     vi.useRealTimers();
   });
+
+  describe("setOrders", () => {
+    function runFor(engine: SimulationEngine, ms: number): RadarTrack[] {
+      let updatedTracks: RadarTrack[] = [];
+      engine.onUpdate((tracks) => {
+        updatedTracks = tracks;
+      });
+      engine.start();
+      vi.advanceTimersByTime(ms);
+      engine.stop();
+      return updatedTracks;
+    }
+
+    it("should normalise the heading and limit the speed", () => {
+      vi.useFakeTimers();
+      const engine = new SimulationEngine(mockScenario);
+
+      engine.setOrders("atlantic-85", { heading: 370, speed: 99 });
+      let lifeboat = runFor(engine, 50)[0];
+      expect(lifeboat.targetHeading).toBe(10);
+      expect(lifeboat.targetSpeed).toBe(40);
+
+      engine.setOrders("atlantic-85", { speed: -5 });
+      lifeboat = runFor(engine, 50)[0];
+      expect(lifeboat.targetSpeed).toBe(0);
+      expect(lifeboat.targetHeading).toBe(10);
+
+      vi.useRealTimers();
+    });
+
+    it("should turn towards the ordered heading at the turn rate", () => {
+      vi.useFakeTimers();
+      const engine = new SimulationEngine(mockScenario);
+
+      engine.setOrders("atlantic-85", { heading: 100 });
+      expect(runFor(engine, 500)[0].heading).toBeCloseTo(95, 5);
+      expect(runFor(engine, 1000)[0].heading).toBeCloseTo(100, 5);
+
+      vi.useRealTimers();
+    });
+
+    it("should not give orders to buoys", () => {
+      vi.useFakeTimers();
+      const buoyScenario: RadarScenario = {
+        ...mockScenario,
+        tracks: [
+          {
+            ...mockScenario.tracks[0],
+            id: "buoy-1",
+            type: "buoy",
+            speed: 0,
+            targetSpeed: 0,
+          },
+        ],
+      };
+      const engine = new SimulationEngine(buoyScenario);
+
+      engine.setOrders("buoy-1", { speed: 5 });
+      expect(runFor(engine, 50)[0].targetSpeed).toBe(0);
+
+      vi.useRealTimers();
+    });
+  });
 });

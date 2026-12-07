@@ -1,5 +1,6 @@
 import { SimulationEngine } from "@/lib/radar-engine/SimulationEngine";
 import type {
+  HelmOrders,
   Landmass,
   RadarTrack,
   RadarScenario,
@@ -25,6 +26,12 @@ export const useRadarStore = defineStore("radar", {
       this.engine.onUpdate((updatedTracks) => {
         this.tracks = updatedTracks;
       });
+    },
+
+    orderOwnShip(orders: HelmOrders) {
+      if (this.engine && this.ownShip) {
+        this.engine.setOrders(this.ownShip.id, orders);
+      }
     },
 
     activeLandmasses(): Landmass[] {

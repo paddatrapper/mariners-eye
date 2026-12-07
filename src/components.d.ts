@@ -16,6 +16,7 @@ declare module 'vue' {
     CursorInfo: typeof import('./components/CursorInfo.vue')['default']
     DisplaySettings: typeof import('./components/DisplaySettings.vue')['default']
     Gain: typeof import('./components/Gain.vue')['default']
+    HelmPanel: typeof import('./components/HelmPanel.vue')['default']
     List: typeof import('./components/List.vue')['default']
     MessageList: typeof import('./components/MessageList.vue')['default']
     PowerControls: typeof import('./components/PowerControls.vue')['default']
