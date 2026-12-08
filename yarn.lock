@@ -1814,6 +1814,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"balanced-match@npm:^3.0.0":
+  version: 3.0.1
+  resolution: "balanced-match@npm:3.0.1"
+  checksum: 10c0/ac8dd63a5b260610c2cbda982f436e964c1b9ae8764d368a523769da40a31710abd6e19f0fdf1773c4ad7b2ea7ba7b285d547375dc723f6e754369835afc8e9f
+  languageName: node
+  linkType: hard
+
 "balanced-match@npm:^4.0.2":
   version: 4.0.4
   resolution: "balanced-match@npm:4.0.4"
@@ -1894,6 +1901,15 @@ __metadata:
   dependencies:
     balanced-match: "npm:^1.0.0"
   checksum: 10c0/63b5ddce608b70b50a76817c0526faf8ea67a9180073d88bb402f6bbc22a22da6b1dfac4f65efc53e5faa80222fb7d44bbf2fc638c3f55365975573f671d0ccb
+  languageName: node
+  linkType: hard
+
+"brace-expansion@npm:^3.0.9":
+  version: 3.0.10
+  resolution: "brace-expansion@npm:3.0.10"
+  dependencies:
+    balanced-match: "npm:^3.0.0"
+  checksum: 10c0/2252fec67c2d8a11ffb84c8967ddcb54d305894a033bebc263b63d72d7275f11a7a1e5d69504b60855cfb0f18251b6ba7d682cd47c5f3a293e2349ed52978705
   languageName: node
   linkType: hard
 
@@ -3725,7 +3741,7 @@ __metadata:
     unplugin-fonts: "npm:^2.0.0"
     unplugin-vue-components: "npm:^32.1.0"
     vite: "npm:8.1.0"
-    vite-plugin-vue-layouts-next: "npm:^2.1.0"
+    vite-plugin-vue-layouts-next: "npm:^3.3.1"
     vite-plugin-vuetify: "npm:^2.1.3"
     vitest: "npm:^4.1.9"
     vue: "npm:^3.5.47"
@@ -4251,6 +4267,13 @@ __metadata:
   version: 4.0.4
   resolution: "picomatch@npm:4.0.4"
   checksum: 10c0/e2c6023372cc7b5764719a5ffb9da0f8e781212fa7ca4bd0562db929df8e117460f00dff3cb7509dacfc06b86de924b247f504d0ce1806a37fac4633081466b0
+  languageName: node
+  linkType: hard
+
+"picomatch@npm:^4.0.7":
+  version: 4.0.7
+  resolution: "picomatch@npm:4.0.7"
+  checksum: 10c0/beb6ae02c43ae44e84883b90830196d9046b1726ead292adcf7f57945e0bb0d992d68563d87e03b484b6f3c9a5c6defda7523477f047d7f0e663f126cc01787f
   languageName: node
   linkType: hard
 
@@ -5462,17 +5485,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vite-plugin-vue-layouts-next@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "vite-plugin-vue-layouts-next@npm:2.1.0"
+"vite-plugin-vue-layouts-next@npm:^3.3.1":
+  version: 3.3.1
+  resolution: "vite-plugin-vue-layouts-next@npm:3.3.1"
   dependencies:
+    brace-expansion: "npm:^3.0.9"
     debug: "npm:^4.4.3"
-    fast-glob: "npm:^3.3.3"
+    picomatch: "npm:^4.0.7"
+    tinyglobby: "npm:^0.2.17"
   peerDependencies:
     vite: ^6.0.0 || ^7.0.0 || ^8.0.0
     vue: ^3.2.4
     vue-router: ^4.0.11 || ^5.0.0
-  checksum: 10c0/c56357fb0893131183145d0d0f30e0ef2d9f6203727d222b48a71346a070fd9400d0d3df921d86da3b9fbd9bcabdb4603f0847a3aa021ca1603db978daccda3f
+  checksum: 10c0/8e68b780ecd943e8fc5c56e11994c1fcbbce0b6a60041b8f8f6b4ffc8ea7530607600760aee688384276e6bb4255e0f5003a73ecf2ca149807c755c52a7df7f9
   languageName: node
   linkType: hard
 
