@@ -91,11 +91,29 @@
         </h4>
       </v-row>
       <v-row density="compact">
-        <!-- eslint-disable vue/no-v-html -->
-        <table
-          class="target-table"
-          v-html="renderTargetTable()"
-        />
+        <table class="target-table">
+          <tbody>
+            <tr
+              v-for="row in arpaRows"
+              :key="row.label"
+            >
+              <th>{{ row.label }}</th>
+              <td
+                v-for="target in targets"
+                :key="target.id"
+              >
+                {{ row.value(target) }}
+              </td>
+              <td
+                v-for="column in placeholderColumns"
+                :key="`placeholder-${column}`"
+              >
+                {{ row.placeholder }}
+              </td>
+              <td>{{ row.unit }}</td>
+            </tr>
+          </tbody>
+        </table>
       </v-row>
     </v-container>
   </v-sheet>
@@ -115,67 +133,31 @@
     bowCrossingTime: number; // seconds
   }
 
-  const targetInfo : TargetInfo[] = [];
-
-  function renderTargetTable () : string {
-    let idRow = '<tr><th>ID</th>';
-    let statusRow = '<tr><th>STAT</th>';
-    let bearingRow = '<tr><th>BRG</th>';
-    let rangeRow = '<tr><th class="A">RNG</th>';
-    let courseRow = '<tr><th>COG</th>';
-    let speedRow = '<tr><th>SOG</th>';
-    let cpaRow = '<tr><th>CPA</th>';
-    let tcpaRow = '<tr><th>TCPA</th>';
-    let bcrRow = '<tr><th>BCR</th>';
-    let bctRow = '<tr><th>BCT</th>';
-    targetInfo.forEach(target => {
-      idRow += `<td>${target.id}</td>`;
-      statusRow += `<td>${target.status}</td>`;
-      bearingRow += `<td>${target.bearing}</td>`;
-      rangeRow += `<td class="B">${target.range}</td>`;
-      courseRow += `<td>${target.course}</td>`;
-      speedRow += `<td>${target.speed}</td>`;
-      cpaRow += `<td>${target.closestPointOfApproach}</td>`;
-      tcpaRow += `<td>${target.timeToCPA}</td>`;
-      bcrRow += `<td>${target.bowCrossingRange}</td>`;
-      bctRow += `<td>${target.bowCrossingTime}</td>`;
-    });
-    if (targetInfo.length < 3) {
-      for (let i = targetInfo.length; i < 3; i++) {
-        idRow += '<td>==</td>';
-        statusRow += '<td>===</td>';
-        bearingRow += '<td>===</td>';
-        rangeRow += '<td class="C">=.===</td>';
-        courseRow += '<td>===</td>';
-        speedRow += '<td>==.=</td>';
-        cpaRow += '<td>==.=</td>';
-        tcpaRow += '<td>==.=</td>';
-        bcrRow += '<td>==.=</td>';
-        bctRow += '<td>==.=</td>';
-      }
-    }
-    idRow += '<td></td></tr>';
-    statusRow += '<td></td></tr>';
-    bearingRow += '<td>°</td></tr>';
-    rangeRow += '<td class="D">NM</td></tr>';
-    courseRow += '<td>°</td></tr>';
-    speedRow += '<td>KT</td></tr>';
-    cpaRow += '<td>NM</td></tr>';
-    tcpaRow += '<td>MIN</td></tr>';
-    bcrRow += '<td>NM</td></tr>';
-    bctRow += '<td>MIN</td></tr>';
-    let tableHTML = idRow;
-    tableHTML += statusRow;
-    tableHTML += bearingRow;
-    tableHTML += rangeRow;
-    tableHTML += courseRow;
-    tableHTML += speedRow;
-    tableHTML += cpaRow;
-    tableHTML += tcpaRow;
-    tableHTML += bcrRow;
-    tableHTML += bctRow;
-    return tableHTML
+  interface ArpaRow {
+    label: string;
+    value: (target: TargetInfo) => number | string;
+    placeholder: string;
+    unit: string;
   }
+
+  const MIN_COLUMNS = 3;
+
+  const targets: TargetInfo[] = [];
+
+  const arpaRows: ArpaRow[] = [
+    { label: 'ID', value: target => target.id, placeholder: '==', unit: '' },
+    { label: 'STAT', value: target => target.status, placeholder: '===', unit: '' },
+    { label: 'BRG', value: target => target.bearing, placeholder: '===', unit: '°' },
+    { label: 'RNG', value: target => target.range, placeholder: '=.===', unit: 'NM' },
+    { label: 'COG', value: target => target.course, placeholder: '===', unit: '°' },
+    { label: 'SOG', value: target => target.speed, placeholder: '==.=', unit: 'KT' },
+    { label: 'CPA', value: target => target.closestPointOfApproach, placeholder: '==.=', unit: 'NM' },
+    { label: 'TCPA', value: target => target.timeToCPA, placeholder: '==.=', unit: 'MIN' },
+    { label: 'BCR', value: target => target.bowCrossingRange, placeholder: '==.=', unit: 'NM' },
+    { label: 'BCT', value: target => target.bowCrossingTime, placeholder: '==.=', unit: 'MIN' },
+  ];
+
+  const placeholderColumns = Math.max(0, MIN_COLUMNS - targets.length);
 </script>
 
 <style scoped>

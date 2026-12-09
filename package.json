@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@fontsource/roboto": "5.2.10",
-    "@mdi/font": "7.4.47",
+    "@mdi/js": "7.4.47",
     "pinia": "^3.0.4",
     "vue": "^3.5.47",
     "vuetify": "^4.3.6",
@@ -29,7 +29,7 @@
     "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "6.0.7",
     "@vue/eslint-config-typescript": "^14.9.0",
-    "@vue/test-utils": "^2.4.11",
+    "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.16.0",
     "eslint-config-vuetify": "^4.7.1",
@@ -42,9 +42,9 @@
     "unplugin-fonts": "^2.1.0",
     "unplugin-vue-components": "^32.1.0",
     "vite": "8.4.1",
-    "vite-plugin-vue-layouts-next": "^3.3.1",
+    "vite-plugin-vue-layouts-next": "^3.3.2",
     "vite-plugin-vuetify": "^2.1.3",
-    "vitest": "^4.1.9",
+    "vitest": "^4.1.12",
     "vue-router": "5.1.0",
     "vue-tsc": "^3.3.5"
   },
@@ -52,5 +52,9 @@
     "@parcel/watcher": {
       "built": false
     }
+  },
+  "resolutions": {
+    "editorconfig/minimatch": "^11.0.8",
+    "js-beautify/glob": "^14.0.9"
   }
 }

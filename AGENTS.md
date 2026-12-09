@@ -66,6 +66,13 @@ Vite makes these files again each time `yarn dev` or `yarn build` runs. Do not e
 - `src/route-map.d.ts`
 - `.eslintrc-auto-import.json`
 
+## Dependency resolutions
+
+`resolutions` in `package.json` replaces a vulnerable transitive dependency when no upstream release fixes it. Remove an entry when its parent package uses a fixed version.
+
+- `js-beautify/glob`: `js-beautify` 2.0.3 needs `glob@^13`. No 13.x release fixes the glob advisories. Only the `js-beautify` CLI uses glob. `@vue/test-utils` does not use the CLI.
+- `editorconfig/minimatch`: `editorconfig` 3.0.2 (through `js-beautify`) needs `minimatch@^10`. No 10.x release fixes the minimatch advisories. Only the `js-beautify` CLI uses `editorconfig`.
+
 ## CI and deployment
 
 - `.github/workflows/test-and-build.yml` runs the checks above on each pull request to `main` and on each push to `main`. Only on a push to `main` does it then build the `Dockerfile` and push the image to GHCR.
