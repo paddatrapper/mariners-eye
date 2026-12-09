@@ -47,5 +47,10 @@
     "vitest": "^4.1.9",
     "vue-router": "5.1.0",
     "vue-tsc": "^3.3.5"
+  },
+  "dependenciesMeta": {
+    "@parcel/watcher": {
+      "built": false
+    }
   }
 }

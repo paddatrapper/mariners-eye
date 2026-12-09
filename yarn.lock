@@ -3994,6 +3994,9 @@ __metadata:
     vue-tsc: "npm:^3.3.5"
     vuetify: "npm:^4.3.6"
     zod: "npm:^4.6.7"
+  dependenciesMeta:
+    "@parcel/watcher":
+      built: false
   languageName: unknown
   linkType: soft
 

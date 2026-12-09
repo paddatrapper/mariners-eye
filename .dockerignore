@@ -1,2 +1,14 @@
-node_modules/
+.git/
+.github/
+.idea/
+.vscode/
+.yarn/cache/
+.yarn/install-state.gz
+.env*
+*.log
+coverage/
 dist/
+node_modules/
+Dockerfile
+.dockerignore
+.pre-commit-config.yaml

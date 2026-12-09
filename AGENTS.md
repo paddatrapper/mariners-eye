@@ -69,4 +69,5 @@ Vite makes these files again each time `yarn dev` or `yarn build` runs. Do not e
 ## CI and deployment
 
 - `.github/workflows/test-and-build.yml` runs the checks above on each pull request to `main` and on each push to `main`. Only on a push to `main` does it then build the `Dockerfile` and push the image to GHCR.
-- The image is nginx. It serves the static files from `dist/`. `nginx/default.conf` is the server configuration. It compresses text files with gzip.
+- The image is nginx. It runs as a user that is not root and listens on port 8080. It serves the static files from `dist/`. `nginx/default.conf` is the server configuration. It compresses text files with gzip.
+- `nginx/security-headers.conf` sets the security headers, for example the Content Security Policy. If a `location` block has an `add_header`, nginx does not send the headers from the `server` block. Thus each `location` block that has an `add_header` must also `include` this file.
