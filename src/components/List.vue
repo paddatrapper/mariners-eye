@@ -10,7 +10,7 @@
             <v-btn
               class="btn-icon-only"
               height="100%"
-              icon="mdi-menu-up"
+              icon="$menuUp"
               rounded="0"
             />
           </v-row>
@@ -27,7 +27,7 @@
             <v-btn
               class="btn-icon-only"
               height="100%"
-              icon="mdi-menu-down"
+              icon="$menuDown"
               rounded="0"
             />
           </v-row>

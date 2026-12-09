@@ -2,6 +2,7 @@
 import AutoImport from "unplugin-auto-import/vite";
 import Components from "unplugin-vue-components/vite";
 import Fonts from "unplugin-fonts/vite";
+import { compression } from "vite-plugin-compression2";
 import Layouts from "vite-plugin-vue-layouts-next";
 import Vue from "@vitejs/plugin-vue";
 import VueRouter from "vue-router/vite";
@@ -51,11 +52,17 @@ export default defineConfig({
         families: [
           {
             name: "Roboto",
-            weights: [100, 300, 400, 500, 700, 900],
-            styles: ["normal", "italic"],
+            weights: [400, 500, 700],
+            styles: ["normal"],
           },
         ],
       },
+    }),
+    // nginx serves the .gz files with gzip_static.
+    compression({
+      include: /\.(html|css|js|json|svg|ico|webmanifest)$/,
+      threshold: 1024,
+      algorithms: ["gzip"],
     }),
   ],
   optimizeDeps: {

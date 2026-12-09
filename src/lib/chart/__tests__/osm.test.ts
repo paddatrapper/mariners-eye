@@ -122,6 +122,22 @@ describe("chartFromOverpass", () => {
     ]);
   });
 
+  it("should remove a line whose points are the same after rounding", () => {
+    const chart = chartFromOverpass(
+      {
+        elements: [
+          way(3, { natural: "coastline" }, [
+            [50.800001, -1.300001],
+            [50.800002, -1.300002],
+          ]),
+        ],
+      },
+      details,
+    );
+
+    expect(chart.lines).toEqual([]);
+  });
+
   it("should make marks from seamark nodes and use the seamark name", () => {
     const chart = chartFromOverpass(
       {
@@ -154,8 +170,8 @@ describe("chartFromOverpass", () => {
         id: "node-7",
         name: "Bramble",
         type: "buoy_cardinal",
-        lat: 50.791235,
-        lon: -1.291235,
+        lat: 50.79123,
+        lon: -1.29123,
       },
       {
         id: "node-8",

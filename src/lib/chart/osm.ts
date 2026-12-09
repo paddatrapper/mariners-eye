@@ -28,7 +28,7 @@ export const SIMPLIFY_TOLERANCE_NM = 10 / 1852;
 export const OSM_SOURCE = "OpenStreetMap, through the Overpass API";
 export const OSM_LICENCE =
   "Open Database License (ODbL) 1.0, © OpenStreetMap contributors";
-const COORDINATE_DECIMALS = 6;
+const COORDINATE_DECIMALS = 5;
 const STRUCTURE_TYPES = ["pier", "breakwater", "groyne"];
 
 export function overpassQuery({ south, west, north, east }: BoundingBox) {
@@ -51,6 +51,27 @@ out;`;
 
 function round(value: number): number {
   return Number(value.toFixed(COORDINATE_DECIMALS));
+}
+
+function samePoint(a: LatLon, b: LatLon): boolean {
+  return a[0] === b[0] && a[1] === b[1];
+}
+
+function roundPoints(geometry: GeodeticCoord[], closed: boolean): LatLon[] {
+  const points: LatLon[] = [];
+  for (const { lat, lon } of geometry) {
+    const point: LatLon = [round(lat), round(lon)];
+    const previous = points[points.length - 1];
+    if (!previous || !samePoint(previous, point)) points.push(point);
+  }
+  if (
+    closed &&
+    points.length > 1 &&
+    samePoint(points[0], points[points.length - 1])
+  ) {
+    points.pop();
+  }
+  return points;
 }
 
 function isClosed(way: OverpassElement, geometry: GeodeticCoord[]): boolean {
@@ -78,14 +99,12 @@ function chartLine(
 ): ChartLine | null {
   if (geometry.length < 2) return null;
   const simplified = simplifyGeometry(geometry);
-  const points = closed ? simplified.slice(0, -1) : simplified;
-  if (points.length < 2) return null;
-  return {
-    id,
-    kind,
+  const points = roundPoints(
+    closed ? simplified.slice(0, -1) : simplified,
     closed,
-    points: points.map(({ lat, lon }): LatLon => [round(lat), round(lon)]),
-  };
+  );
+  if (points.length < 2) return null;
+  return { id, kind, closed, points };
 }
 
 function structureLine(way: OverpassElement): ChartLine | null {

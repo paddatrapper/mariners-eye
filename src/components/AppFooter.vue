@@ -50,7 +50,7 @@
   const items = [
     {
       title: 'Mariner\'s Eye GitHub',
-      icon: `mdi-github`,
+      icon: '$github',
       href: 'https://github.com/paddatrapper/mariners-eye',
     },
   ]

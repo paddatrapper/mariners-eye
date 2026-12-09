@@ -23,7 +23,7 @@
         >
           <v-btn
             class="btn-icon-only"
-            icon="mdi-menu-up"
+            icon="$menuUp"
             min-width="30px"
             rounded="0"
             style="z-index: 1;"
@@ -36,7 +36,7 @@
         >
           <v-btn
             class="btn-icon-only"
-            icon="mdi-menu-down"
+            icon="$menuDown"
             min-width="30px"
             rounded="0"
             style="z-index: 1;"
