@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { chartFromOverpass, overpassQuery, type OverpassElement } from "../osm";
+import { chartFromOverpass, overpassQuery } from "../osm";
+import type { OverpassElement } from "../overpass";
 
 const details = { id: "test", name: "Test", fetched: "2026-12-07" };
 

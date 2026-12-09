@@ -7,10 +7,8 @@ import type {
   RadarScenario,
   RadarTrack,
 } from "@/lib/radar-engine/types";
-import type { ScenarioFile, ScenarioVessel } from "./schema";
+import { OWN_SHIP_ID, type ScenarioFile, type ScenarioVessel } from "./schema";
 import { ATLANTIC_85_MAX_SPEED, track } from "./tracks";
-
-export const OWN_SHIP_ID = "atlantic-85";
 
 function landmassFromLine(line: ChartLine, datum: GeodeticCoord): Landmass {
   return {

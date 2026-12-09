@@ -1,23 +1,15 @@
 import { geodeticToLocal } from "../radar-engine/geo.ts";
 import type { GeodeticCoord } from "../radar-engine/types.ts";
 import { shoreLines, type OsmWay, type WaterArea } from "./coast.ts";
+import type { OverpassElement, OverpassResponse } from "./overpass.ts";
 import { simplifyIndices } from "./simplify.ts";
-import type { Chart, ChartLine, ChartMark, LatLon } from "./types.ts";
-
-export interface OverpassElement {
-  type: "node" | "way" | "relation";
-  id: number;
-  lat?: number;
-  lon?: number;
-  nodes?: number[];
-  geometry?: GeodeticCoord[];
-  members?: Array<{ type: string; ref: number; role: string }>;
-  tags?: Record<string, string>;
-}
-
-export interface OverpassResponse {
-  elements: OverpassElement[];
-}
+import {
+  MARK_ID_PREFIX,
+  type Chart,
+  type ChartLine,
+  type ChartMark,
+  type LatLon,
+} from "./types.ts";
 
 export interface ChartDetails {
   id: string;
@@ -162,7 +154,7 @@ function markFromNode(node: OverpassElement): ChartMark | null {
   const type = node.tags?.["seamark:type"];
   if (node.lat === undefined || node.lon === undefined || !type) return null;
   return {
-    id: `node-${node.id}`,
+    id: `${MARK_ID_PREFIX}${node.id}`,
     name: node.tags?.["seamark:name"] ?? node.tags?.name ?? type,
     type,
     lat: round(node.lat),

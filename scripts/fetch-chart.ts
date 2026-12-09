@@ -9,8 +9,11 @@ import {
   chartFromOverpass,
   overpassQuery,
   type BoundingBox,
-  type OverpassResponse,
 } from "../src/lib/chart/osm.ts";
+import {
+  parseOverpassResponse,
+  type OverpassResponse,
+} from "../src/lib/chart/overpass.ts";
 import type { Chart } from "../src/lib/chart/types.ts";
 
 const OVERPASS_URL =
@@ -43,7 +46,7 @@ async function fetchOverpass(query: string): Promise<OverpassResponse> {
       headers: { "User-Agent": "mariners-eye-chart-fetch" },
       body: new URLSearchParams({ data: query }),
     });
-    if (response.ok) return (await response.json()) as OverpassResponse;
+    if (response.ok) return parseOverpassResponse(await response.json());
     if (attempt === ATTEMPTS) {
       throw new Error(`Overpass gave HTTP ${response.status}`);
     }

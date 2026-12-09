@@ -5,13 +5,15 @@ export const DEFAULT_SCENARIO_ID = "free-run";
 
 /**
  * Gives the scenario files that are correct and that use a known chart,
- * sorted by name. It logs an error for each file that it cannot use.
+ * sorted by name. It logs an error for each file that it cannot use. When two
+ * files have the same id, it uses only the first file.
  */
 export function readScenarioFiles(
   files: Record<string, unknown>,
   chartIds: string[],
 ): ScenarioFile[] {
   const scenarios: ScenarioFile[] = [];
+  const paths = new Map<string, string>();
   for (const [path, content] of Object.entries(files)) {
     const result = scenarioFileSchema.safeParse(content);
     if (!result.success) {
@@ -20,7 +22,13 @@ export function readScenarioFiles(
       console.error(
         `Scenario ${path} uses the unknown chart "${result.data.chart}".`,
       );
+    } else if (paths.has(result.data.id)) {
+      const earlier = paths.get(result.data.id);
+      console.error(
+        `Scenario ${path} has the id "${result.data.id}". ${earlier} has the same id.`,
+      );
     } else {
+      paths.set(result.data.id, path);
       scenarios.push(result.data);
     }
   }

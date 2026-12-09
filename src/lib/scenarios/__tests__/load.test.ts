@@ -10,8 +10,8 @@ import {
   readScenarioFiles,
   scenarioFiles,
 } from "../catalogue";
-import { loadScenario, OWN_SHIP_ID } from "../load";
-import { scenarioFileSchema } from "../schema";
+import { loadScenario } from "../load";
+import { OWN_SHIP_ID, scenarioFileSchema } from "../schema";
 
 const datum = { lat: 50.82, lon: -1.31 };
 
@@ -157,6 +157,24 @@ describe("vessel routes", () => {
 
     expect(result.success).toBe(false);
   });
+
+  it.each([
+    ["two vessels have the same id", ["ferry", "ferry"]],
+    ["a vessel has the own-ship id", [OWN_SHIP_ID]],
+    ["a vessel id starts like a chart-mark id", ["node-7"]],
+  ])("should not accept a file when %s", (_, ids) => {
+    const result = scenarioFileSchema.safeParse({
+      ...file,
+      vessels: ids.map((id) => ({ ...file.vessels[0], id })),
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0].path).toEqual([
+      "vessels",
+      ids.length - 1,
+      "id",
+    ]);
+  });
 });
 
 describe("readScenarioFiles", () => {
@@ -174,6 +192,23 @@ describe("readScenarioFiles", () => {
 
     expect(files.map((f) => f.id)).toEqual(["test"]);
     expect(error).toHaveBeenCalledTimes(2);
+    error.mockRestore();
+  });
+
+  it("should leave out a file that has the same id as an earlier file", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const files = readScenarioFiles(
+      {
+        "first.json": file,
+        "second.json": { ...file, name: "Second" },
+      },
+      ["test-chart"],
+    );
+
+    expect(files.map((f) => f.name)).toEqual(["Test"]);
+    expect(error).toHaveBeenCalledOnce();
+    expect(error.mock.calls[0][0]).toContain("second.json");
     error.mockRestore();
   });
 });

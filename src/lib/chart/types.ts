@@ -1,3 +1,6 @@
+/** Each chart mark id starts with this text, then the OpenStreetMap node id. */
+export const MARK_ID_PREFIX = "node-";
+
 export type LatLon = [lat: number, lon: number];
 
 export type ChartLineKind = "coastline" | "structure";
