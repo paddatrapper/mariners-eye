@@ -111,19 +111,6 @@
 </template>
 
 <script lang="ts" setup>
-  import Gain from '@/components/Gain.vue';
-  import DisplaySettings from '@/components/DisplaySettings.vue';
-  import TargetActions from '@/components/TargetActions.vue';
-  import TargetInfo from '@/components/TargetInfo.vue';
-  import AlarmList from '@/components/AlarmList.vue';
-  import MessageList from '@/components/MessageList.vue';
-  import Radar from '@/components/Radar.vue';
-  import PowerControls from '@/components/PowerControls.vue';
-  import TI from '@/components/TI.vue';
-  import RM from '@/components/RM.vue';
-  import RangeBearing from '@/components/RangeBearing.vue';
-  import CursorInfo from '@/components/CursorInfo.vue';
-  import HelmPanel from '@/components/HelmPanel.vue';
   import { useDisplayStore } from '@/stores/display';
   import { useRadarStore } from '@/stores/radar';
   import { DEFAULT_SCENARIO_ID } from '@/lib/scenarios/catalogue';
@@ -135,9 +122,9 @@
   const HELM_PANEL_WIDTH = 220;
   const HELM_PANEL_GAP = 16;
   const minPageWidth = radarScreenWidth + HELM_PANEL_GAP + HELM_PANEL_WIDTH;
-  const minScreenHeight = ref(895)
+  const minScreenHeight = 895;
   const screenSizeDialog = ref(false);
-  const radarSize = minScreenHeight.value;
+  const radarSize = minScreenHeight;
 
   function testScreenSize () {
     const width = window.innerWidth;

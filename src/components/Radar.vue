@@ -34,6 +34,7 @@
       >
         <path
           :d="echoPath"
+          data-test="echoes"
           :fill="ECHO_COLOUR"
         />
         <circle
@@ -90,28 +91,12 @@
           />
         </g>
       </g>
-      <line
-        v-for="degree in 360"
-        :key="`tick-${degree}`"
-        stroke="lightgray"
-        stroke-width="2"
-        :x1="scalePoint(degree, radius).x"
-        :x2="scalePoint(degree, radius + (degree % 10 === 0 ? 10 : 5)).x"
-        :y1="scalePoint(degree, radius).y"
-        :y2="scalePoint(degree, radius + (degree % 10 === 0 ? 10 : 5)).y"
+      <BearingScale
+        :center-x="center.x"
+        :center-y="center.y"
+        :radius="radius"
+        :rotation="scaleRotation"
       />
-      <text
-        v-for="degree in majorDegrees"
-        :key="`label-${degree}`"
-        dominant-baseline="middle"
-        fill="lightgray"
-        stroke-width="2"
-        text-anchor="middle"
-        :x="scalePoint(degree, radius + 28).x"
-        :y="scalePoint(degree, radius + 20).y"
-      >
-        {{ degree }}
-      </text>
       <text
         v-if="statusText"
         data-test="radar-status"
@@ -173,9 +158,6 @@
   const radius = computed(() => props.size * 0.85 / 2);
   const pixelsPerNm = computed(() => radius.value / displayStore.range);
   useMarkerAdjustment(radarSvg, pixelsPerNm);
-  const majorDegrees = computed(() => {
-    return Array.from({ length: 360 / 10 }, (_, i) => i * 10);
-  });
 
   const heading = computed(() => radarStore.ownShip?.heading ?? 0);
   const statusText = computed(() => {
@@ -191,10 +173,6 @@
       x: center.value.x + distance * Math.sin(bearingRad),
       y: center.value.y - distance * Math.cos(bearingRad),
     };
-  }
-
-  function scalePoint (degree: number, distance: number) {
-    return pointAt(degree + scaleRotation.value, distance);
   }
 
   function echoOutline (echo: Echo): string {

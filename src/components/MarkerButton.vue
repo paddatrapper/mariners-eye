@@ -12,7 +12,6 @@
 </template>
 
 <script lang="ts" setup>
-  import ToggleButton from './ToggleButton.vue';
 
   interface MarkerButtonProps {
     label: string

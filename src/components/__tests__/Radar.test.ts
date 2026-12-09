@@ -22,7 +22,7 @@ describe("Radar", () => {
     const wrapper = mountWithPlugins(Radar, { props: { size: SIZE } });
 
     expect(wrapper.text()).toContain("STANDBY");
-    expect(wrapper.find("path").exists()).toBe(false);
+    expect(wrapper.find('[data-test="echoes"]').exists()).toBe(false);
     wrapper.unmount();
   });
 
@@ -38,7 +38,7 @@ describe("Radar", () => {
     await nextTick();
 
     expect(wrapper.text()).not.toContain("STANDBY");
-    expect(wrapper.find("path").attributes("d")).not.toBe("");
+    expect(wrapper.find('[data-test="echoes"]').attributes("d")).not.toBe("");
     wrapper.unmount();
   });
 
@@ -53,7 +53,31 @@ describe("Radar", () => {
     });
 
     expect(wrapper.find('[data-test="radar-status"]').text()).toBe("LOADING");
-    expect(wrapper.find("path").exists()).toBe(false);
+    expect(wrapper.find('[data-test="echoes"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it("should rotate the bearing scale and keep the labels upright in H-UP", () => {
+    const wrapper = mountWithPlugins(Radar, {
+      props: { size: SIZE },
+      initialState: {
+        radar: { tracks: [{ ...demoScenario.tracks[0], heading: 90 }] },
+        display: { orientation: "H-UP" },
+      },
+    });
+    const scale = wrapper.find('[data-test="bearing-scale"]');
+
+    expect(scale.find("path").attributes("transform")).toBe(
+      `rotate(270 ${SIZE / 2} ${SIZE / 2})`,
+    );
+    const labels = scale.findAll("text");
+    expect(labels).toHaveLength(36);
+    expect(labels[9]?.text()).toBe("90");
+    expect(labels[9]?.attributes("transform")).toBeUndefined();
+    expect(Number(labels[9]?.attributes("x"))).toBeCloseTo(SIZE / 2);
+    expect(Number(labels[9]?.attributes("y"))).toBeCloseTo(
+      SIZE / 2 - RADIUS - 20,
+    );
     wrapper.unmount();
   });
 

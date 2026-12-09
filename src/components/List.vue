@@ -15,7 +15,7 @@
             />
           </v-row>
           <v-row
-            v-if="showListTotal"
+            v-if="props.count"
             class="justify-center"
             density="compact"
           >
@@ -46,7 +46,6 @@
   }
   const props = defineProps<ListProps>()
 
-  const showListTotal = ref(props.count ?? false);
 </script>
 
 <style scoped>

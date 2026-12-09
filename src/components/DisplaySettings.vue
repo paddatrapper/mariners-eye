@@ -125,8 +125,6 @@
 </template>
 
 <script setup lang="ts">
-  import StatusLabel from './StatusLabel.vue';
-  import ToggleButton from './ToggleButton.vue';
   import { useDisplayStore } from '@/stores/display';
 
   const displayStore = useDisplayStore();

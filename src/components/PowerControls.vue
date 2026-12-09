@@ -42,9 +42,6 @@
 </template>
 
 <script lang="ts" setup>
-  import { ref } from 'vue';
-  import ToggleButton from './ToggleButton.vue';
-  import StatusLabel from './StatusLabel.vue';
 
   const powerLabel = ref('TX');
   const emit = defineEmits<{

@@ -49,8 +49,7 @@
 </template>
 
 <script setup lang="ts">
-  import ToggleButton from './ToggleButton.vue';
-  import StatusLabel from './StatusLabel.vue';
+  //
 </script>
 
 <style scoped>

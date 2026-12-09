@@ -13,15 +13,15 @@
       :color="(props.selected ?? isActive) ? '#2be32e' : '#fff434'"
       @click="onClick"
     >
-      <template v-if="configuredVariant === 'full'">
+      <template v-if="props.variant === 'full'">
         <slot />
       </template>
-      <template v-else-if="configuredVariant === 'compact'">
+      <template v-else-if="props.variant === 'compact'">
         {{ label }}
       </template>
     </v-btn>
     <p
-      v-if="configuredVariant == 'compact'"
+      v-if="props.variant === 'compact'"
       class="btn-label"
     >
       <slot />
@@ -30,7 +30,6 @@
 </template>
 
 <script setup lang="ts">
-  import { ref } from 'vue';
   import { useExclusiveToggle } from '@/composables/useExclusiveToggle';
 
   type Justify = 'start' | 'center' | 'end' | 'default'
@@ -63,30 +62,22 @@
   }>();
 
   const isActive = ref(props.active ?? false);
-  const isExclusive = ref(props.exclusive ?? false);
   let toggle: () => void = () => { isActive.value = !isActive.value; };
 
-  if (isExclusive.value) {
+  if (props.exclusive) {
     if (!props.id) {
       throw new Error('An id is required when using exclusive toggle buttons.');
     }
     const exclusiveToggle = useExclusiveToggle(props.id);
-    if (isExclusive.value) {
-      toggle = exclusiveToggle.toggle;
-    }
+    toggle = exclusiveToggle.toggle;
     watch(exclusiveToggle.isActive, (newVal: boolean) => {
       isActive.value = newVal;
     });
   }
 
-  const label = ref('A');
-  const btnClass = ref('btn-toggle btn-toggle-' + props.variant);
-  if (props.class) {
-    btnClass.value += ' ' + props.class;
-  }
-  const configuredVariant = ref<Variant>(props.variant);
-  const configuredJustification = ref<Justify>(props.justify);
-  const divClass = ref('container-btn-toggle justify-' + configuredJustification.value);
+  const label = 'A';
+  const btnClass = computed(() => ['btn-toggle', `btn-toggle-${props.variant}`, props.class]);
+  const divClass = computed(() => `container-btn-toggle justify-${props.justify}`);
 
   function onClick() {
     if (props.selected === undefined) toggle();

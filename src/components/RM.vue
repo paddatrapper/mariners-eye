@@ -3,5 +3,5 @@
 </template>
 
 <script lang="ts" setup>
-  import StatusLabel from '@/components/StatusLabel.vue';
+  //
 </script>

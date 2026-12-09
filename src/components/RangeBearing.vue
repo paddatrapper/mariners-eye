@@ -43,7 +43,6 @@
 </template>
 
 <script lang="ts" setup>
-  import MarkerButton from './MarkerButton.vue';
   import { useMarkerValues } from '@/composables/useMarkerValues';
   import { formatDistance } from '@/lib/radar-engine/format';
   import { markerKind, markerReadout, type MarkerId, type PilId } from '@/lib/radar-engine/markers';
