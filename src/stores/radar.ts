@@ -12,7 +12,10 @@ import { useMarkersStore } from "@/stores/markers";
 export const useRadarStore = defineStore("radar", {
   state: () => ({
     engine: null as SimulationEngine | null,
+    // The engine updates the tracks that move on each step, and sets the
+    // static tracks (buoys) one time for each scenario.
     tracks: shallowRef<RadarTrack[]>([]),
+    staticTracks: shallowRef<readonly RadarTrack[]>([]),
     isRunning: false,
     scenarioId: null as string | null,
     loadingScenarioId: null as string | null,
@@ -32,9 +35,9 @@ export const useRadarStore = defineStore("radar", {
       this.engine = markRaw(new SimulationEngine(scenario));
       this.gpsAvailable = scenario.gpsAvailable ?? true;
       this.positionRevealed = false;
-      this.tracks = scenario.tracks;
+      this.tracks = this.engine.getMovingTracks();
+      this.staticTracks = this.engine.getStaticTracks();
 
-      // Subscribe to engine updates and update shallow reactive state
       this.engine.onUpdate((updatedTracks) => {
         this.tracks = updatedTracks;
       });

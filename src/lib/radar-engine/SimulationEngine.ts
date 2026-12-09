@@ -13,23 +13,33 @@ import type { AABB } from "./geo";
 
 export class SimulationEngine {
   private scenario: RadarScenario;
+  private movingTracks: RadarTrack[];
+  private staticTracks: readonly RadarTrack[];
   private isRunning: boolean = false;
   private intervalId: ReturnType<typeof setInterval> | null = null;
+  private lastTickTime = 0;
   private updateCallbacks: Array<(tracks: RadarTrack[]) => void> = [];
   private drift: Vector2D = { x: 0, y: 0 };
   private cachedLandmasses: Array<Landmass & { aabb: AABB }> = [];
 
   private static readonly TICK_RATE_MS = 50; // 20 updates per second
+  private static readonly MAXIMUM_STEP_MS = 250;
   private static readonly MS_PER_HOUR = 1000 * 60 * 60;
-  // Tick rate in hours for knot calculations
-  private static readonly DT =
-    SimulationEngine.TICK_RATE_MS / SimulationEngine.MS_PER_HOUR;
   private static readonly MAXIMUM_RADIUS = 50; // NM
   private static readonly MAXIMUM_RADAR_DISTANCE = 12; // NM
   private static readonly CHUNK_POINTS = 64;
 
+  /** The engine changes only the tracks, so it shares the landmasses. */
   constructor(initialScenario: RadarScenario) {
-    this.scenario = JSON.parse(JSON.stringify(initialScenario));
+    this.scenario = {
+      ...initialScenario,
+      datum: { ...initialScenario.datum },
+      tracks: structuredClone(initialScenario.tracks),
+    };
+    this.movingTracks = this.scenario.tracks.filter((t) => !this.isMoored(t));
+    this.staticTracks = Object.freeze(
+      this.scenario.tracks.filter((t) => this.isMoored(t)),
+    );
     this.drift = { ...(this.scenario.drift ?? { x: 0, y: 0 }) };
     this.cacheLandmassAABBs();
   }
@@ -53,8 +63,8 @@ export class SimulationEngine {
    * speed at its own limits.
    */
   public setOrders(trackId: string, orders: HelmOrders) {
-    const track = this.scenario.tracks.find((t) => t.id === trackId);
-    if (!track || this.isMoored(track)) return;
+    const track = this.movingTracks.find((t) => t.id === trackId);
+    if (!track) return;
 
     if (orders.heading !== undefined) {
       track.targetHeading = normaliseBearing(orders.heading);
@@ -64,38 +74,73 @@ export class SimulationEngine {
     }
   }
 
+  /**
+   * Starts the simulation. Each step uses the real time since the last step,
+   * but not more than MAXIMUM_STEP_MS. While the page is hidden, the
+   * simulation pauses. Thus the trainee does not lose the situation when they
+   * change to a different tab, and the engine does not use the CPU.
+   */
   public start() {
     if (this.isRunning) return;
     this.isRunning = true;
-
-    this.intervalId = setInterval(() => {
-      this.tick();
-    }, SimulationEngine.TICK_RATE_MS);
+    document.addEventListener("visibilitychange", this.onVisibilityChange);
+    if (!document.hidden) this.startTimer();
   }
 
   public stop() {
+    document.removeEventListener("visibilitychange", this.onVisibilityChange);
+    this.stopTimer();
+    this.isRunning = false;
+  }
+
+  private readonly onVisibilityChange = () => {
+    if (document.hidden) {
+      this.stopTimer();
+    } else {
+      this.startTimer();
+    }
+  };
+
+  private startTimer() {
+    if (this.intervalId) return;
+    this.lastTickTime = performance.now();
+    this.intervalId = setInterval(() => {
+      const now = performance.now();
+      const elapsedMs = Math.min(
+        now - this.lastTickTime,
+        SimulationEngine.MAXIMUM_STEP_MS,
+      );
+      this.lastTickTime = now;
+      this.tick(elapsedMs);
+    }, SimulationEngine.TICK_RATE_MS);
+  }
+
+  private stopTimer() {
     if (this.intervalId) {
       clearInterval(this.intervalId);
       this.intervalId = null;
     }
-    this.isRunning = false;
   }
 
-  private tick() {
-    this.updatePositions();
+  private tick(elapsedMs: number) {
+    this.updatePositions(elapsedMs);
     this.notifySubscribers();
   }
 
-  private updatePositions() {
-    const dtSeconds = SimulationEngine.TICK_RATE_MS / 1000;
+  private updatePositions(elapsedMs: number) {
+    const dtSeconds = elapsedMs / 1000;
+    const dtHours = elapsedMs / SimulationEngine.MS_PER_HOUR;
 
-    for (const track of this.scenario.tracks) {
-      if (this.isMoored(track)) continue;
+    for (const track of this.movingTracks) {
       steerAlongRoute(track);
       this.updateTrackHeading(track, dtSeconds);
       this.updateTrackSpeed(track, dtSeconds);
       const groundVelocity = this.calculateGroundVelocity(track);
-      const nextPosition = this.applyDeadReckoning(track, groundVelocity);
+      const nextPosition = this.applyDeadReckoning(
+        track,
+        groundVelocity,
+        dtHours,
+      );
       if (this.isInsideWorkingArea(nextPosition)) {
         track.position = nextPosition;
       } else {
@@ -165,10 +210,11 @@ export class SimulationEngine {
   private applyDeadReckoning(
     track: RadarTrack,
     groundVelocity: Vector2D,
+    dtHours: number,
   ): Vector2D {
     return {
-      x: track.position.x + groundVelocity.x * SimulationEngine.DT,
-      y: track.position.y + groundVelocity.y * SimulationEngine.DT,
+      x: track.position.x + groundVelocity.x * dtHours,
+      y: track.position.y + groundVelocity.y * dtHours,
     };
   }
 
@@ -187,12 +233,24 @@ export class SimulationEngine {
     track.sog = 0;
   }
 
+  /**
+   * Calls the callback after each step with the tracks that can move. Buoys
+   * do not move, so they are not in the update. Use getStaticTracks for them.
+   */
   public onUpdate(callback: (tracks: RadarTrack[]) => void) {
     this.updateCallbacks.push(callback);
   }
 
   private notifySubscribers() {
-    const tracksSnapshot = this.scenario.tracks.map((t) => ({
+    const tracksSnapshot = this.getMovingTracks();
+    for (const callback of this.updateCallbacks) {
+      callback(tracksSnapshot);
+    }
+  }
+
+  /** Gives a copy of the tracks that can move, for example the own ship. */
+  public getMovingTracks(): RadarTrack[] {
+    return this.movingTracks.map((t) => ({
       id: t.id,
       type: t.type,
       name: t.name,
@@ -207,10 +265,11 @@ export class SimulationEngine {
       maxAcceleration: t.maxAcceleration,
       maxTurnRate: t.maxTurnRate,
     }));
+  }
 
-    for (const callback of this.updateCallbacks) {
-      callback(tracksSnapshot);
-    }
+  /** Gives the tracks that do not move, for example buoys. */
+  public getStaticTracks(): readonly RadarTrack[] {
+    return this.staticTracks;
   }
 
   public getLandmasses(): Landmass[] {
@@ -225,7 +284,7 @@ export class SimulationEngine {
   public getActiveLandmasses(
     range: number = SimulationEngine.MAXIMUM_RADAR_DISTANCE,
   ): Landmass[] {
-    const ownShip = this.scenario.tracks.find((t) => t.type === "own-ship");
+    const ownShip = this.movingTracks.find((t) => t.type === "own-ship");
     if (!ownShip) return [];
 
     const searchDistance = Math.min(

@@ -23,7 +23,7 @@ export function useRadarPicture() {
     }
     echoes.value = computeEchoes(
       ownShip,
-      radarStore.tracks,
+      [...radarStore.staticTracks, ...radarStore.tracks],
       radarStore.activeLandmasses(displayStore.range),
       displayStore.range,
     ).map((echo) => ({

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import { useMarkersStore } from "../markers";
 import { useRadarStore } from "../radar";
@@ -66,5 +66,24 @@ describe("radar store", () => {
 
     expect(radar.scenarioId).toBe("position-fix");
     expect(radar.gpsAvailable).toBe(false);
+  });
+
+  it("should keep the buoys out of the track updates", async () => {
+    vi.useFakeTimers();
+    const radar = useRadarStore();
+    await radar.selectScenario("free-run");
+    const staticTracks = radar.staticTracks;
+    const firstTracks = radar.tracks;
+
+    vi.advanceTimersByTime(100);
+
+    expect(radar.tracks).not.toBe(firstTracks);
+
+    expect(staticTracks.length).toBeGreaterThan(0);
+    expect(staticTracks.every((t) => t.type === "buoy")).toBe(true);
+    expect(radar.tracks.some((t) => t.type === "buoy")).toBe(false);
+    expect(radar.ownShip?.type).toBe("own-ship");
+    expect(radar.staticTracks).toBe(staticTracks);
+    vi.useRealTimers();
   });
 });

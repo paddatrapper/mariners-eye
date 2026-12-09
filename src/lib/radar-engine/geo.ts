@@ -59,30 +59,27 @@ export function aabbOverlap(a: AABB, b: AABB): boolean {
   );
 }
 
-function cross(a: Vector2D, b: Vector2D): number {
-  return a.x * b.y - a.y * b.x;
-}
-
 /**
  * Returns the distance along a ray from the origin to the segment a-b, or null
- * if the ray does not hit the segment. A bearing of 0 is north (+Y).
+ * if the ray does not hit the segment. The direction is a unit vector.
  */
 export function rayHitDistance(
   origin: Vector2D,
-  bearingDeg: number,
+  direction: Vector2D,
   a: Vector2D,
   b: Vector2D,
 ): number | null {
-  const bearingRad = bearingDeg * (Math.PI / 180);
-  const direction = { x: Math.sin(bearingRad), y: Math.cos(bearingRad) };
-  const edge = { x: b.x - a.x, y: b.y - a.y };
-  const offset = { x: a.x - origin.x, y: a.y - origin.y };
+  const edgeX = b.x - a.x;
+  const edgeY = b.y - a.y;
+  const offsetX = a.x - origin.x;
+  const offsetY = a.y - origin.y;
 
-  const denominator = cross(direction, edge);
+  const denominator = direction.x * edgeY - direction.y * edgeX;
   if (Math.abs(denominator) < 1e-12) return null;
 
-  const distance = cross(offset, edge) / denominator;
-  const edgeFraction = cross(offset, direction) / denominator;
+  const distance = (offsetX * edgeY - offsetY * edgeX) / denominator;
+  const edgeFraction =
+    (offsetX * direction.y - offsetY * direction.x) / denominator;
   if (distance < 0 || edgeFraction < 0 || edgeFraction > 1) return null;
   return distance;
 }

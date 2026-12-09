@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { SimulationEngine } from "../SimulationEngine";
 import type { RadarScenario, RadarTrack } from "../types";
 
@@ -259,7 +259,8 @@ describe("SimulationEngine Kinematics", () => {
     vi.advanceTimersByTime(1000);
     engine.stop();
 
-    expect(updatedTracks[0].position).toEqual({ x: 2, y: 3 });
+    expect(updatedTracks).toEqual([]);
+    expect(engine.getStaticTracks()[0].position).toEqual({ x: 2, y: 3 });
 
     vi.useRealTimers();
   });
@@ -358,9 +359,143 @@ describe("SimulationEngine Kinematics", () => {
       const engine = new SimulationEngine(buoyScenario);
 
       engine.setOrders("buoy-1", { speed: 5 });
-      expect(runFor(engine, 50)[0].targetSpeed).toBe(0);
+      runFor(engine, 50);
+      expect(engine.getStaticTracks()[0].targetSpeed).toBe(0);
 
       vi.useRealTimers();
+    });
+  });
+
+  describe("static tracks", () => {
+    const buoy: RadarTrack = {
+      ...mockScenario.tracks[0],
+      id: "buoy-1",
+      type: "buoy",
+      speed: 0,
+      targetSpeed: 0,
+    };
+
+    it("should give the buoys one time and only the moving tracks on each update", () => {
+      vi.useFakeTimers();
+      const engine = new SimulationEngine({
+        ...mockScenario,
+        tracks: [...mockScenario.tracks, buoy],
+      });
+      const updates: RadarTrack[][] = [];
+      engine.onUpdate((tracks) => updates.push(tracks));
+
+      engine.start();
+      vi.advanceTimersByTime(100);
+      engine.stop();
+
+      expect(engine.getStaticTracks().map((t) => t.id)).toEqual(["buoy-1"]);
+      expect(engine.getMovingTracks().map((t) => t.id)).toEqual([
+        "atlantic-85",
+      ]);
+      expect(updates).toHaveLength(2);
+      expect(updates.every((tracks) => tracks.length === 1)).toBe(true);
+      expect(updates[0][0].id).toBe("atlantic-85");
+
+      vi.useRealTimers();
+    });
+
+    it("should not change the scenario that it starts from", () => {
+      const scenario = { ...mockScenario, tracks: [buoy] };
+      const engine = new SimulationEngine(scenario);
+
+      expect(engine.getStaticTracks()[0]).not.toBe(buoy);
+      expect(engine.getStaticTracks()[0]).toEqual(buoy);
+    });
+  });
+
+  describe("timing", () => {
+    function lifeboatAfter(
+      engine: SimulationEngine,
+      run: () => void,
+    ): RadarTrack {
+      let updatedTracks: RadarTrack[] = [];
+      engine.onUpdate((tracks) => {
+        updatedTracks = tracks;
+      });
+      engine.start();
+      run();
+      engine.stop();
+      return updatedTracks[0];
+    }
+
+    function setHidden(hidden: boolean) {
+      Object.defineProperty(document, "hidden", {
+        configurable: true,
+        get: () => hidden,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }
+
+    afterEach(() => {
+      Reflect.deleteProperty(document, "hidden");
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+    });
+
+    it("should move for the real time since the last step when the timer is late", () => {
+      vi.useFakeTimers();
+      const engine = new SimulationEngine(mockScenario);
+      let now = 0;
+      vi.spyOn(performance, "now").mockImplementation(() => now);
+
+      const lifeboat = lifeboatAfter(engine, () => {
+        for (let step = 0; step < 5; step++) {
+          now += 200;
+          vi.advanceTimersByTime(50);
+        }
+      });
+
+      expect(lifeboat.position.x).toBeCloseTo(25.0 / 3600, 5);
+    });
+
+    it("should limit each step after a long pause", () => {
+      vi.useFakeTimers();
+      const engine = new SimulationEngine(mockScenario);
+      let now = 0;
+      vi.spyOn(performance, "now").mockImplementation(() => now);
+
+      const lifeboat = lifeboatAfter(engine, () => {
+        now += 60_000;
+        vi.advanceTimersByTime(50);
+      });
+
+      expect(lifeboat.position.x).toBeCloseTo((25.0 / 3600) * 0.25, 5);
+    });
+
+    it("should pause while the page is hidden", () => {
+      vi.useFakeTimers();
+      const engine = new SimulationEngine(mockScenario);
+
+      const lifeboat = lifeboatAfter(engine, () => {
+        vi.advanceTimersByTime(500);
+        setHidden(true);
+        vi.advanceTimersByTime(60_000);
+        setHidden(false);
+        vi.advanceTimersByTime(500);
+      });
+
+      expect(lifeboat.position.x).toBeCloseTo(25.0 / 3600, 5);
+    });
+
+    it("should not start while the page is hidden", () => {
+      vi.useFakeTimers();
+      setHidden(true);
+      const engine = new SimulationEngine(mockScenario);
+      const onUpdate = vi.fn();
+      engine.onUpdate(onUpdate);
+
+      engine.start();
+      vi.advanceTimersByTime(1000);
+      engine.stop();
+      setHidden(false);
+      vi.advanceTimersByTime(1000);
+
+      expect(onUpdate).not.toHaveBeenCalled();
     });
   });
 });

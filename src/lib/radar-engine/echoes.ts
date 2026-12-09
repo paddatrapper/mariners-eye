@@ -1,6 +1,6 @@
 import type { Landmass, RadarTrack, Vector2D } from "./types";
 import { rayHitDistance } from "./geo";
-import { normaliseBearing, toPolar } from "./projection";
+import { fromPolar, toPolar } from "./projection";
 
 export interface Echo {
   bearing: number; // centre bearing, degrees
@@ -14,6 +14,11 @@ export const TARGET_BEAM_WIDTH_DEG = 2;
 const ECHO_DEPTH_FRACTION = 0.02;
 
 const RAY_COUNT = 360 / LAND_RAY_STEP_DEG;
+const RAY_DIRECTIONS: readonly Vector2D[] = Array.from(
+  { length: RAY_COUNT },
+  (_, ray) =>
+    fromPolar({ bearing: ray * LAND_RAY_STEP_DEG, range: 1 }, { x: 0, y: 0 }),
+);
 
 function rayIndex(bearing: number): number {
   return (
@@ -22,16 +27,23 @@ function rayIndex(bearing: number): number {
   );
 }
 
+function bearingFrom(origin: Vector2D, point: Vector2D): number {
+  const bearing =
+    Math.atan2(point.x - origin.x, point.y - origin.y) * (180 / Math.PI);
+  return bearing < 0 ? bearing + 360 : bearing;
+}
+
 function updateRaysAcrossEdge(
-  distances: number[],
+  distances: Float64Array,
   origin: Vector2D,
   a: Vector2D,
   b: Vector2D,
+  bearingA: number,
+  bearingB: number,
 ) {
-  const bearingA = toPolar(a, origin).bearing;
-  const bearingB = toPolar(b, origin).bearing;
   let start = bearingA;
-  let span = normaliseBearing(bearingB - bearingA);
+  let span = bearingB - bearingA;
+  if (span < 0) span += 360;
   if (span > 180) {
     start = bearingB;
     span = 360 - span;
@@ -40,7 +52,7 @@ function updateRaysAcrossEdge(
   const lastRay = Math.floor((start + span) / LAND_RAY_STEP_DEG);
   for (let ray = firstRay; ray <= lastRay; ray++) {
     const index = ray % RAY_COUNT;
-    const hit = rayHitDistance(origin, index * LAND_RAY_STEP_DEG, a, b);
+    const hit = rayHitDistance(origin, RAY_DIRECTIONS[index], a, b);
     if (hit !== null && hit < distances[index]) distances[index] = hit;
   }
 }
@@ -50,16 +62,23 @@ function updateRaysAcrossEdge(
  * has the bearing i × LAND_RAY_STEP_DEG. Each edge only changes the rays
  * between the bearings of its two ends.
  */
-function distancesByRay(origin: Vector2D, landmasses: Landmass[]): number[] {
-  const distances = new Array<number>(RAY_COUNT).fill(Infinity);
+function distancesByRay(
+  origin: Vector2D,
+  landmasses: Landmass[],
+): Float64Array {
+  const distances = new Float64Array(RAY_COUNT).fill(Infinity);
   for (const { points, closed } of landmasses) {
+    const bearings = points.map((point) => bearingFrom(origin, point));
     const edgeCount = closed ? points.length : points.length - 1;
     for (let i = 0; i < edgeCount; i++) {
+      const next = (i + 1) % points.length;
       updateRaysAcrossEdge(
         distances,
         origin,
         points[i],
-        points[(i + 1) % points.length],
+        points[next],
+        bearings[i],
+        bearings[next],
       );
     }
   }
@@ -67,10 +86,10 @@ function distancesByRay(origin: Vector2D, landmasses: Landmass[]): number[] {
 }
 
 function rayEchoes(
-  distances: number[],
+  distances: Float64Array,
   range: number,
   depth: number,
-  hiddenBeyond?: number[],
+  hiddenBeyond?: Float64Array,
 ): Echo[] {
   const echoes: Echo[] = [];
   distances.forEach((hit, ray) => {
@@ -85,16 +104,29 @@ function rayEchoes(
   return echoes;
 }
 
+function isInRangeBox(
+  track: RadarTrack,
+  ownShip: RadarTrack,
+  range: number,
+): boolean {
+  return (
+    Math.abs(track.position.x - ownShip.position.x) <= range &&
+    Math.abs(track.position.y - ownShip.position.y) <= range
+  );
+}
+
 function targetEchoes(
   ownShip: RadarTrack,
   tracks: RadarTrack[],
-  landDistances: number[],
+  landDistances: Float64Array,
   range: number,
   depth: number,
 ): Echo[] {
   const echoes: Echo[] = [];
   for (const track of tracks) {
-    if (track.id === ownShip.id) continue;
+    if (track.id === ownShip.id || !isInRangeBox(track, ownShip, range)) {
+      continue;
+    }
     const target = toPolar(track.position, ownShip.position);
     if (target.range > range) continue;
     if (landDistances[rayIndex(target.bearing)] < target.range) continue;

@@ -139,4 +139,13 @@ describe("computeEchoes", () => {
 
     expect(echoes).toHaveLength(0);
   });
+
+  it("should not show a target in the corner past the selected range", () => {
+    const corner = trackAt("corner", { x: 1.4, y: -1.4 });
+    const inside = trackAt("inside", { x: 1, y: -1 });
+    const echoes = computeEchoes(ownShip, [corner, inside], [], 1.5);
+
+    expect(echoes).toHaveLength(1);
+    expect(echoes[0].near).toBeLessThan(Math.SQRT2);
+  });
 });
