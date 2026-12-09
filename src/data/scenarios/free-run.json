@@ -1,7 +1,7 @@
 {
   "id": "free-run",
   "name": "Free run from station",
-  "description": "Leave the Calshot station and drive the lifeboat where you like. Slack water and light traffic: a car ferry between Southampton Water and Cowes, a yacht off Calshot and a workboat in Southampton Water. Use it to learn the controls and the radar picture of the area.",
+  "description": "Leave the Calshot station and drive the lifeboat where you like. Slack water and light traffic: a car ferry between Southampton and Cowes, a yacht off Calshot and a workboat in Southampton Water. Use it to learn the controls and the radar picture of the area.",
   "chart": "calshot",
   "datum": {
     "lat": 50.8202,
@@ -71,6 +71,22 @@
         {
           "lat": 50.876,
           "lon": -1.385
+        },
+        {
+          "lat": 50.882,
+          "lon": -1.398
+        },
+        {
+          "lat": 50.891,
+          "lon": -1.403
+        },
+        {
+          "lat": 50.889,
+          "lon": -1.409
+        },
+        {
+          "lat": 50.882,
+          "lon": -1.398
         },
         {
           "lat": 50.869,

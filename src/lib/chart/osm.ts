@@ -1,5 +1,6 @@
 import { geodeticToLocal } from "../radar-engine/geo.ts";
 import type { GeodeticCoord } from "../radar-engine/types.ts";
+import { shoreLines, type OsmWay, type WaterArea } from "./coast.ts";
 import { simplifyIndices } from "./simplify.ts";
 import type { Chart, ChartLine, ChartMark, LatLon } from "./types.ts";
 
@@ -10,6 +11,7 @@ export interface OverpassElement {
   lon?: number;
   nodes?: number[];
   geometry?: GeodeticCoord[];
+  members?: Array<{ type: string; ref: number; role: string }>;
   tags?: Record<string, string>;
 }
 
@@ -43,7 +45,13 @@ export function overpassQuery({ south, west, north, east }: BoundingBox) {
 (
   way["natural"="coastline"]${box};
   way["man_made"~"^(${STRUCTURE_TYPES.join("|")})$"]${box};
+  way["natural"="water"]${box};
+  way["waterway"="riverbank"]${box};
 );
+out geom;
+rel["natural"="water"]${box}->.areas;
+.areas out body;
+way(r.areas);
 out geom;
 node["seamark:type"~"^(buoy|beacon)_"]${box};
 out;`;
@@ -70,19 +78,84 @@ export function simplifyGeometry(geometry: GeodeticCoord[]): GeodeticCoord[] {
   return simplifyIndices(local, SIMPLIFY_TOLERANCE_NM).map((i) => geometry[i]);
 }
 
-function lineFromWay(way: OverpassElement): ChartLine | null {
-  const geometry = way.geometry ?? [];
+function chartLine(
+  id: string,
+  kind: ChartLine["kind"],
+  closed: boolean,
+  geometry: GeodeticCoord[],
+): ChartLine | null {
   if (geometry.length < 2) return null;
-  const closed = isClosed(way, geometry);
   const simplified = simplifyGeometry(geometry);
   const points = closed ? simplified.slice(0, -1) : simplified;
   if (points.length < 2) return null;
   return {
-    id: `way-${way.id}`,
-    kind: way.tags?.natural === "coastline" ? "coastline" : "structure",
+    id,
+    kind,
     closed,
     points: points.map(({ lat, lon }): LatLon => [round(lat), round(lon)]),
   };
+}
+
+function structureLine(way: OverpassElement): ChartLine | null {
+  const geometry = way.geometry ?? [];
+  return chartLine(
+    `way-${way.id}`,
+    "structure",
+    isClosed(way, geometry),
+    geometry,
+  );
+}
+
+function isOsmWay(
+  element: OverpassElement,
+): element is OverpassElement & OsmWay {
+  return (
+    element.type === "way" &&
+    element.nodes !== undefined &&
+    element.geometry !== undefined &&
+    element.nodes.length === element.geometry.length
+  );
+}
+
+function isWaterArea(element: OverpassElement): boolean {
+  return (
+    element.tags?.natural === "water" || element.tags?.waterway === "riverbank"
+  );
+}
+
+function waterAreas(
+  elements: OverpassElement[],
+  ways: Map<number, OsmWay>,
+): WaterArea[] {
+  const closedWays = elements
+    .filter(isOsmWay)
+    .filter(
+      (way) =>
+        isWaterArea(way) && way.nodes[0] === way.nodes[way.nodes.length - 1],
+    )
+    .map((way) => ({ id: `way-${way.id}`, ways: [way] }));
+  const relations = elements
+    .filter((element) => element.type === "relation" && isWaterArea(element))
+    .map((relation) => ({
+      id: `relation-${relation.id}`,
+      ways: (relation.members ?? [])
+        .filter((member) => member.type === "way")
+        .map((member) => ways.get(member.ref))
+        .filter((way) => way !== undefined),
+    }));
+  return [...closedWays, ...relations];
+}
+
+function coastlineLines(elements: OverpassElement[]): ChartLine[] {
+  const ways = new Map(elements.filter(isOsmWay).map((way) => [way.id, way]));
+  const coastline = [...ways.values()].filter(
+    (way) => way.tags?.natural === "coastline",
+  );
+  return shoreLines(coastline, waterAreas(elements, ways))
+    .map(({ id, closed, geometry }) =>
+      chartLine(id, "coastline", closed, geometry),
+    )
+    .filter((line) => line !== null);
 }
 
 function markFromNode(node: OverpassElement): ChartMark | null {
@@ -102,18 +175,25 @@ function byId(a: { id: string }, b: { id: string }): number {
 }
 
 /**
- * Makes a chart from an Overpass answer. Lines are simplified, so that no
- * removed point is more than about 10 m from the line.
+ * Makes a chart from an Overpass answer. The coastline is open across the
+ * mouths of rivers and docks, and their banks are in the chart. Lines are
+ * simplified, so that no removed point is more than about 10 m from the line.
  */
 export function chartFromOverpass(
   response: OverpassResponse,
   details: ChartDetails,
 ): Chart {
-  const lines = response.elements
-    .filter((element) => element.type === "way")
-    .map(lineFromWay)
-    .filter((line) => line !== null)
-    .sort(byId);
+  const structures = response.elements
+    .filter(
+      (element) =>
+        element.type === "way" &&
+        STRUCTURE_TYPES.includes(element.tags?.man_made ?? ""),
+    )
+    .map(structureLine)
+    .filter((line) => line !== null);
+  const lines = [...coastlineLines(response.elements), ...structures].sort(
+    byId,
+  );
   const marks = response.elements
     .filter((element) => element.type === "node")
     .map(markFromNode)

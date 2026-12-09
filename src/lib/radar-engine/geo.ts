@@ -100,8 +100,8 @@ export function splitLandmass(land: Landmass, maxPoints: number): Landmass[] {
   const parts: Landmass[] = [];
   for (let start = 0; start < points.length - 1; start += maxPoints - 1) {
     parts.push({
+      ...land,
       id: `${land.id}-${parts.length}`,
-      name: land.name,
       closed: false,
       points: points.slice(start, start + maxPoints),
     });

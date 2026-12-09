@@ -241,7 +241,13 @@ export class SimulationEngine {
 
     return this.cachedLandmasses
       .filter((land) => aabbOverlap(land.aabb, radarAABB))
-      .map(({ id, name, closed, points }) => ({ id, name, closed, points }));
+      .map(({ id, name, kind, closed, points }) => ({
+        id,
+        name,
+        kind,
+        closed,
+        points,
+      }));
   }
 
   public getDatum(): GeodeticCoord {

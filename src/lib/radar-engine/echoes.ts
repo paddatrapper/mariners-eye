@@ -46,14 +46,11 @@ function updateRaysAcrossEdge(
 }
 
 /**
- * Gives the distance to the nearest land on each ray from the origin. Ray i
+ * Gives the distance to the nearest line on each ray from the origin. Ray i
  * has the bearing i × LAND_RAY_STEP_DEG. Each edge only changes the rays
  * between the bearings of its two ends.
  */
-function landDistancesByRay(
-  origin: Vector2D,
-  landmasses: Landmass[],
-): number[] {
+function distancesByRay(origin: Vector2D, landmasses: Landmass[]): number[] {
   const distances = new Array<number>(RAY_COUNT).fill(Infinity);
   for (const { points, closed } of landmasses) {
     const edgeCount = closed ? points.length : points.length - 1;
@@ -69,14 +66,15 @@ function landDistancesByRay(
   return distances;
 }
 
-function landEchoes(
-  landDistances: number[],
+function rayEchoes(
+  distances: number[],
   range: number,
   depth: number,
+  hiddenBeyond?: number[],
 ): Echo[] {
   const echoes: Echo[] = [];
-  landDistances.forEach((hit, ray) => {
-    if (hit > range) return;
+  distances.forEach((hit, ray) => {
+    if (hit > range || hit > (hiddenBeyond?.[ray] ?? Infinity)) return;
     echoes.push({
       bearing: ray * LAND_RAY_STEP_DEG,
       width: LAND_RAY_STEP_DEG,
@@ -112,7 +110,8 @@ function targetEchoes(
 
 /**
  * Calculates the echoes that the own-ship radar receives out to the given
- * range. Land hides all echoes behind it. Bearings are True.
+ * range. Coastline hides all echoes behind it. Structures give echoes, but
+ * they do not hide echoes. Bearings are True.
  */
 export function computeEchoes(
   ownShip: RadarTrack,
@@ -121,9 +120,18 @@ export function computeEchoes(
   range: number,
 ): Echo[] {
   const depth = range * ECHO_DEPTH_FRACTION;
-  const landDistances = landDistancesByRay(ownShip.position, landmasses);
+  const isStructure = (land: Landmass) => land.kind === "structure";
+  const landDistances = distancesByRay(
+    ownShip.position,
+    landmasses.filter((land) => !isStructure(land)),
+  );
+  const structureDistances = distancesByRay(
+    ownShip.position,
+    landmasses.filter(isStructure),
+  );
   return [
-    ...landEchoes(landDistances, range, depth),
+    ...rayEchoes(landDistances, range, depth),
+    ...rayEchoes(structureDistances, range, depth, landDistances),
     ...targetEchoes(ownShip, tracks, landDistances, range, depth),
   ];
 }

@@ -195,7 +195,7 @@ describe("SimulationEngine Kinematics", () => {
     expect(engine.getActiveLandmasses(1.5)).toHaveLength(1);
   });
 
-  it("should split a long coastline into parts", () => {
+  it("should split a long structure into parts of the same kind", () => {
     const longCoast = Array.from({ length: 200 }, (_, i) => ({
       x: -10 + i * 0.1,
       y: 0.5,
@@ -203,7 +203,13 @@ describe("SimulationEngine Kinematics", () => {
     const engine = new SimulationEngine({
       ...mockScenario,
       landmasses: [
-        { id: "coast", name: "Coast", closed: false, points: longCoast },
+        {
+          id: "pier",
+          name: "Pier",
+          kind: "structure",
+          closed: false,
+          points: longCoast,
+        },
       ],
     });
 
@@ -212,6 +218,7 @@ describe("SimulationEngine Kinematics", () => {
     expect(nearParts.length).toBeGreaterThan(0);
     expect(nearParts.length).toBeLessThan(allParts.length);
     expect(allParts.every((part) => part.points.length <= 64)).toBe(true);
+    expect(allParts.every((part) => part.kind === "structure")).toBe(true);
   });
 
   it("should use the tidal stream of the scenario", () => {

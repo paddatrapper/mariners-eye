@@ -96,6 +96,43 @@ describe("computeEchoes", () => {
     expect(bearingsWithLand({ ...bay, closed: true })).toContain(270);
   });
 
+  it("should show land and targets behind a structure, but not a structure behind land", () => {
+    const pontoon: Landmass = {
+      id: "pontoon",
+      name: "Pontoon",
+      kind: "structure",
+      closed: false,
+      points: [
+        { x: -0.5, y: 1 },
+        { x: 0.5, y: 1 },
+      ],
+    };
+    const pierBehindLand: Landmass = {
+      ...pontoon,
+      id: "pier",
+      points: [
+        { x: -0.5, y: 4 },
+        { x: 0.5, y: 4 },
+      ],
+    };
+    const target = trackAt("target", { x: 0, y: 1.5 });
+    const echoes = computeEchoes(
+      ownShip,
+      [target],
+      [pontoon, northLand, pierBehindLand],
+      6,
+    );
+
+    const ahead = landEchoes(echoes)
+      .filter((e) => e.bearing === 0)
+      .map((e) => e.near);
+    expect(ahead).toHaveLength(2);
+    expect(ahead).toEqual(
+      expect.arrayContaining([expect.closeTo(1, 5), expect.closeTo(2, 5)]),
+    );
+    expect(targetEchoes(echoes)).toHaveLength(1);
+  });
+
   it("should not show echoes past the selected range", () => {
     const target = trackAt("target", { x: 2, y: -2 });
     const echoes = computeEchoes(ownShip, [target], [northLand], 1.5);

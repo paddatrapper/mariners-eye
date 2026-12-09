@@ -35,11 +35,14 @@ export interface HelmOrders {
 
 /**
  * A coastline or a structure. If closed is true, the last point connects to
- * the first point.
+ * the first point. A structure, for example a pontoon, is low. It gives an
+ * echo, but it does not hide the echoes behind it. Without a kind, the
+ * landmass is a coastline.
  */
 export interface Landmass {
   id: string;
   name: string;
+  kind?: "coastline" | "structure";
   closed: boolean;
   points: Vector2D[];
 }

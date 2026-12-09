@@ -16,6 +16,7 @@ function landmassFromLine(line: ChartLine, datum: GeodeticCoord): Landmass {
   return {
     id: line.id,
     name: line.kind,
+    kind: line.kind,
     closed: line.closed,
     points: line.points.map(([lat, lon]) =>
       geodeticToLocal({ lat, lon }, datum),

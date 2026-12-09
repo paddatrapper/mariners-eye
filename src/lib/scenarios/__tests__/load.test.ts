@@ -117,6 +117,7 @@ describe("loadScenario", () => {
     expect(position.lon).toBeCloseTo(-1.29, 6);
     expect(scenario.landmasses[0]).toMatchObject({
       id: "way-1",
+      kind: "coastline",
       closed: false,
     });
     expect(scenario.landmasses[0].points[0].y).toBeCloseTo(0.6, 6);

@@ -36,6 +36,12 @@ The chart in `src/data/charts/calshot.json` comes from
 [OpenStreetMap](https://www.openstreetmap.org/copyright). It is available under
 the Open Database License (ODbL) 1.0, © OpenStreetMap contributors.
 
+The chart contains the coastline, piers, breakwaters, groynes, buoys and
+beacons. In OpenStreetMap, the coastline goes across the mouth of a river, and
+a water area shows the river. The chart does not keep the line across the
+mouth. It uses the banks of the water area. Docks that join the river are open
+too.
+
 To get the chart data again, run:
 
 ```bash
