@@ -717,12 +717,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pinia/testing@npm:^1.0.3":
-  version: 1.0.3
-  resolution: "@pinia/testing@npm:1.0.3"
+"@pinia/testing@npm:^2.0.2":
+  version: 2.0.2
+  resolution: "@pinia/testing@npm:2.0.2"
+  dependencies:
+    nostics: "npm:^1.2.0"
   peerDependencies:
-    pinia: ">=3.0.4"
-  checksum: 10c0/4c87fd04e74d1dfc6b5b89ca6ea36ff35e6fbbd81203aa5e07d3b6c154baac14ec777d64a93c701d38f6575175ea6b7513a3a9d65eccebfedde100e0ef02dbd2
+    pinia: ">=4.1.0"
+  checksum: 10c0/53d679f645b41b6ff3adb352fbd2e1324a0d5a28bb77c304780b3182731e29f2edead2fbf850700610d1ffdc50cb90919d0ec7145538057ad3c6d56d272ef56b
   languageName: node
   linkType: hard
 
@@ -3455,7 +3457,7 @@ __metadata:
   dependencies:
     "@fontsource/roboto": "npm:5.2.10"
     "@mdi/js": "npm:7.4.47"
-    "@pinia/testing": "npm:^1.0.3"
+    "@pinia/testing": "npm:^2.0.2"
     "@tsconfig/node22": "npm:^22.0.5"
     "@types/node": "npm:^26.6.11"
     "@vitejs/plugin-vue": "npm:6.0.7"
@@ -3672,6 +3674,13 @@ __metadata:
   bin:
     nopt: bin/nopt.js
   checksum: 10c0/980d89257f9587f3e1f77877ddbf905d6aa3b738ec33e49a4fa1a059a0dd82eb28063982b150654a7ae9de386f2ead60e56172db7d37cf56de545f7392a2a26a
+  languageName: node
+  linkType: hard
+
+"nostics@npm:^1.2.0":
+  version: 1.4.0
+  resolution: "nostics@npm:1.4.0"
+  checksum: 10c0/a1498d6e15d61c6d212f501eddbbdf2e72ebfe44a6b6d3823fefb13f365e8319b9756ecfb7a022da978766d65646e3a70fc8c05f60b312ef5981e482b4d73cc4
   languageName: node
   linkType: hard
 
