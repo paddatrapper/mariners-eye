@@ -2284,9 +2284,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-config-vuetify@npm:^4.7.1":
-  version: 4.7.1
-  resolution: "eslint-config-vuetify@npm:4.7.1"
+"eslint-config-vuetify@npm:^4.7.2":
+  version: 4.7.2
+  resolution: "eslint-config-vuetify@npm:4.7.2"
   dependencies:
     "@clack/prompts": "npm:^1.5.1"
     "@eslint/eslintrc": "npm:^3.3.5"
@@ -2334,7 +2334,7 @@ __metadata:
       optional: true
   bin:
     eslint-config-vuetify: bin/cli.mjs
-  checksum: 10c0/0c431d601f0d7fe716aac49b40916459a527f705ea91f31d60b72bc2b651365e1ea7e0e45df77a4d06c0629b26f675cab790e787fc15a87d6f9edaa2a9b711c0
+  checksum: 10c0/62acafe9f39112976e36352c7b7b4cf295bafd2de46b40cfff346e1f0ca7185dfe322ab5487451c5cc05921763e98528e69663cb2508e5d6be9139c1c50b455d
   languageName: node
   linkType: hard
 
@@ -3499,7 +3499,7 @@ __metadata:
     "@vue/test-utils": "npm:^2.6.0"
     "@vue/tsconfig": "npm:^0.9.1"
     eslint: "npm:^10.16.0"
-    eslint-config-vuetify: "npm:^4.7.1"
+    eslint-config-vuetify: "npm:^4.7.2"
     jsdom: "npm:^31.3.0"
     npm-run-all2: "npm:^9.0.2"
     pinia: "npm:^4.1.1"
