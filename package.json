@@ -36,7 +36,7 @@
     "jsdom": "^31.3.0",
     "npm-run-all2": "^9.0.2",
     "sass": "^2.3.0",
-    "sass-embedded": "^1.100.0",
+    "sass-embedded": "^2.3.0",
     "typescript": "~6.0.3",
     "unplugin-auto-import": "^21.1.0",
     "unplugin-fonts": "^2.1.0",
